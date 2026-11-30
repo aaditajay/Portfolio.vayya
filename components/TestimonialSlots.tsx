@@ -1,0 +1,54 @@
+import Image from "next/image";
+import { testimonials, testimonialSlots } from "@/content/testimonials";
+import { PLACEHOLDER } from "@/content/site";
+import Reveal from "./Reveal";
+
+/** Real testimonials when they exist; otherwise clearly marked empty slots. */
+export default function TestimonialSlots({ limit }: { limit?: number }) {
+  if (testimonials.length > 0) {
+    return (
+      <div className="quotes">
+        {testimonials.slice(0, limit).map((t, i) => (
+          <Reveal as="figure" key={t.name} className="quote" delay={i * 100}>
+            <blockquote>
+              <p>&ldquo;{t.quote}&rdquo;</p>
+            </blockquote>
+            <figcaption>
+              {t.photo && <Image className="quote__avatar" src={t.photo} alt={t.name} width={56} height={56} />}
+              <strong>{t.name}</strong>
+              <span>
+                {t.designation}, {t.organisation}
+              </span>
+              <span className="quote__context">{t.context}</span>
+            </figcaption>
+          </Reveal>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="quotes">
+      {testimonialSlots.slice(0, limit).map((slot, i) => (
+        <Reveal key={slot} className="quote quote--empty" delay={i * 100}>
+          <span className="quote__mark" aria-hidden="true">
+            &ldquo;
+          </span>
+          <p className="quote__placeholder">Space reserved for a testimonial.</p>
+          <div className="quote__person">
+            <Image
+              className="quote__avatar"
+              src={PLACEHOLDER}
+              alt="Placeholder portrait"
+              width={56}
+              height={56}
+            />
+            <p className="quote__who">
+              <span className="pending">Awaiting</span> {slot}
+            </p>
+          </div>
+        </Reveal>
+      ))}
+    </div>
+  );
+}
