@@ -2,35 +2,38 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import TestimonialSlots from "@/components/TestimonialSlots";
 import Closing from "@/components/Closing";
-import { testimonials } from "@/content/testimonials";
+import RichLine from "@/components/RichLine";
+import { defaultPages } from "@/lib/cms/files-source";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export const metadata: Metadata = {
-  title: "Testimonials",
-  description: "Words from people Aadit Ajay has worked with.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getSiteContent();
+  const p = pages?.testimonials ?? defaultPages.testimonials;
+  return { title: p.seoTitle, description: p.seoDescription };
+}
 
-export default function Testimonials() {
+export default async function Testimonials() {
+  const { testimonials, pages } = await getSiteContent();
+  const p = pages?.testimonials ?? defaultPages.testimonials;
+  const ex = (p.extra ?? {}) as Record<string, unknown>;
+  const emptyLede =
+    typeof ex.emptyLede === "string"
+      ? ex.emptyLede
+      : "This page is waiting on real words from real people. Nothing here is written by me on anyone's behalf.";
+
   return (
     <>
       <PageHeader
-        eyebrow="In other words"
-        title={
-          <>
-            From people I&rsquo;ve <em>worked with.</em>
-          </>
-        }
-        lede={
-          testimonials.length
-            ? "What it was like to work together, in their words."
-            : "This page is waiting on real words from real people. Nothing here is written by me on anyone's behalf."
-        }
+        eyebrow={p.eyebrow}
+        title={<RichLine text={p.title} />}
+        lede={testimonials.length ? p.lede : emptyLede}
       />
       <section className="words words--page">
         <div className="wrap">
           <TestimonialSlots />
         </div>
       </section>
-      <Closing line={<>Worked with me? I&rsquo;d love to <em>hear how it went.</em></>} />
+      <Closing line={p.closingLine ? <RichLine text={p.closingLine} /> : undefined} />
     </>
   );
 }

@@ -1,4 +1,5 @@
-import { organisations, roles, type Role } from "@/content/experience";
+import type { Role } from "@/lib/cms/types";
+import { getSiteContent } from "@/lib/cms/get-content";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "Feb 2026" -> sortable number; unknown dates sort last. */
@@ -8,26 +9,16 @@ const when = (d: string | null) => {
   return Number(y) * 12 + MONTHS.indexOf(m);
 };
 
-const ROLE_ORDER = [
-  "Project Management Intern",
-  "District Lead",
-  "Chairman",
-  "Campus Lead",
-  "Python Development Intern",
-  "Strategic Lead",
-  "Digital Marketing Intern",
-  "Campus Co-Lead",
-  "Membership Development Coordinator",
-];
-
 type Row = Role & { org: string };
 
-/** Designation-first list of every role in the curated order. */
-export default function ExperienceList() {
+/** Designation-first list of every role in the CMS-curated order. */
+export default async function ExperienceList({ limit }: { limit?: number | null }) {
+  const { organisations, roles, site } = await getSiteContent();
+  const order = site.roleOrder ?? [];
   const rows: Row[] = organisations.flatMap((o) => (roles[o.id] ?? []).map((r) => ({ ...r, org: o.name })));
   rows.sort((a, b) => {
-    const ia = ROLE_ORDER.indexOf(a.title);
-    const ib = ROLE_ORDER.indexOf(b.title);
+    const ia = order.indexOf(a.title);
+    const ib = order.indexOf(b.title);
     if (ia !== -1 || ib !== -1) {
       if (ia === -1) return 1;
       if (ib === -1) return -1;
@@ -37,9 +28,11 @@ export default function ExperienceList() {
     return when(b.start) - when(a.start);
   });
 
+  const shown = typeof limit === "number" && limit > 0 ? rows.slice(0, limit) : rows;
+
   return (
     <ol className="xp">
-      {rows.map((r) => (
+      {shown.map((r) => (
         <li key={r.title + r.org} className={`xp__row ${r.status === "current" ? "is-current" : ""}`}>
           <div className="xp__role">
             <h3 className="xp__title">{r.title}</h3>

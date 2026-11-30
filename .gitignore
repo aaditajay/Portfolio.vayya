@@ -6,3 +6,13 @@ out
 next-env.d.ts
 .vercel
 figma-export
+
+# local secrets (Supabase keys etc.)
+.env
+.env*.local
+
+# visual regression screenshots (local only)
+tests/visual/
+
+# generated from the live CMS release before each build/dev start
+lib/cms/fallback-release.json

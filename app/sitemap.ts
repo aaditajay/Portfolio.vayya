@@ -1,7 +1,8 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/content/site";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { site } = await getSiteContent();
   return ["", "/about", "/experience", "/projects", "/events", "/testimonials", "/contact"].map((p) => ({
     url: `${site.url}${p}`,
     changeFrequency: "monthly",

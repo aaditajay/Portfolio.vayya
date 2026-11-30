@@ -164,6 +164,20 @@ export default function ArcCardCarousel({
     cap.style.left = targetLeft + "px"
   }, [])
 
+  const prevZ = React.useRef<string[]>([])
+  const prevActive = React.useRef<boolean[]>([])
+  const metrics = React.useRef({ start: 0, end: 0, travel: 1 })
+
+  const measureBounds = React.useCallback(() => {
+    const track = trackRef.current
+    const stage = stageRef.current
+    if (!track || !stage) return
+    const rect = track.getBoundingClientRect()
+    const travel = Math.max(1, track.offsetHeight - stage.offsetHeight)
+    const start = window.scrollY + rect.top - offsetTop
+    metrics.current = { start, end: start + travel, travel }
+  }, [offsetTop])
+
   const render = React.useCallback(() => {
     const g = geo.current
     const p = pos.current.v
@@ -185,8 +199,16 @@ export default function ArcCardCarousel({
         "deg) scale(" +
         scale.toFixed(4) +
         ")"
-      el.style.zIndex = Math.abs(d) < 0.45 ? String(n * 15) : String(Math.round((n - d) * 10))
-      el.classList.toggle("is-active", Math.abs(d) < 0.45)
+      const isAct = Math.abs(d) < 0.45
+      const z = isAct ? String(n * 15) : String(Math.round((n - d) * 10))
+      if (prevZ.current[i] !== z) {
+        prevZ.current[i] = z
+        el.style.zIndex = z
+      }
+      if (prevActive.current[i] !== isAct) {
+        prevActive.current[i] = isAct
+        el.classList.toggle("is-active", isAct)
+      }
     }
     const now = wrapIndex(p, count)
     setIndex((prev) => (prev === now ? prev : now))
@@ -220,6 +242,7 @@ export default function ArcCardCarousel({
         c.style.width = g.cardW + "px"
         c.style.height = g.cardH + "px"
       }
+      measureBounds()
       placeCaption()
       setNarrow(isNar)
       render()
@@ -227,27 +250,27 @@ export default function ArcCardCarousel({
     syncSize()
     const ro = new ResizeObserver(syncSize)
     ro.observe(el)
+    const bodyRo = new ResizeObserver(measureBounds)
+    bodyRo.observe(document.body)
     window.addEventListener("resize", syncSize, { passive: true })
+    window.addEventListener("load", measureBounds, { passive: true })
     return () => {
       ro.disconnect()
+      bodyRo.disconnect()
       window.removeEventListener("resize", syncSize)
+      window.removeEventListener("load", measureBounds)
     }
-  }, [render, placeCaption, offsetTop])
+  }, [render, placeCaption, measureBounds, offsetTop])
 
   React.useLayoutEffect(placeCaption, [showCaption, placeCaption])
 
   const steps = spans(count, loop)
   const boundsOf = React.useCallback(() => {
-    const track = trackRef.current
-    const stage = stageRef.current
-    if (!track || !stage) return { start: 0, end: 0, progress: 0 }
-    const rect = track.getBoundingClientRect()
-    const travel = Math.max(1, track.offsetHeight - stage.offsetHeight)
-    const start = window.scrollY + rect.top - offsetTop
-    const end = start + travel
-    const progress = Math.max(0, Math.min(1, (offsetTop - rect.top) / travel))
+    measureBounds()
+    const { start, end, travel } = metrics.current
+    const progress = Math.max(0, Math.min(1, (window.scrollY - start) / travel))
     return { start, end, progress }
-  }, [offsetTop])
+  }, [measureBounds])
 
   React.useEffect(() => {
     const track = trackRef.current
@@ -255,57 +278,75 @@ export default function ArcCardCarousel({
     let laps = 0
     let target = 0
     let raf = 0
-    let lastTime = performance.now()
+    let lastTime = 0
 
-    const syncTarget = () => {
-      const { progress } = boundsOf()
-      if (loop && progress >= 1) {
-        laps += 1
-        const { start } = boundsOf()
-        window.scrollTo({ top: start + 1 })
+    const readProgress = () => {
+      const { start, travel } = metrics.current
+      return Math.max(0, Math.min(1, (window.scrollY - start) / travel))
+    }
+
+    const tick = (now: number) => {
+      const dt = lastTime ? Math.min(48, Math.max(1, now - lastTime)) : 16
+      lastTime = now
+      const p = pos.current.v
+      const diff = target - p
+      if (reduced || Math.abs(diff) < 1e-4) {
+        pos.current.v = target
+        render()
+        raf = 0
+        lastTime = 0
         return
       }
-      target = positionAt(progress, laps, steps)
+      pos.current.v = p + diff * (1 - Math.exp(-dt / 55))
+      render()
+      raf = requestAnimationFrame(tick)
+    }
+
+    const kick = () => {
+      if (!raf) {
+        lastTime = performance.now()
+        raf = requestAnimationFrame(tick)
+      }
+    }
+
+    const syncTarget = () => {
+      const progress = readProgress()
+      if (loop && progress >= 1) {
+        laps += 1
+        window.scrollTo({ top: metrics.current.start + 1 })
+        return
+      }
+      const nextTarget = positionAt(progress, laps, steps)
+      if (Math.abs(nextTarget - target) >= 1e-5 || Math.abs(nextTarget - pos.current.v) >= 1e-4) {
+        target = nextTarget
+        kick()
+      }
     }
 
     const onWheel = (e: WheelEvent) => {
       if (!loop || e.deltaY >= 0) return
-      const { start, end, progress } = boundsOf()
+      const { start, end } = metrics.current
+      const progress = readProgress()
       if (progress > 0.01) return
-      const r = track.getBoundingClientRect()
-      if (r.top > offsetTop + 1 || r.bottom < window.innerHeight - 1) return
       if (window.scrollY <= start + 2) {
         laps -= 1
         window.scrollTo({ top: end - 1 })
       }
     }
 
-    const tick = (now: number) => {
-      const dt = Math.min(64, Math.max(1, now - lastTime))
-      lastTime = now
-      syncTarget()
-      const p = pos.current.v
-      const next = reduced ? target : p + (target - p) * (1 - Math.exp(-dt / 110))
-      if (Math.abs(next - p) >= 1e-4 || next !== target) {
-        pos.current.v = Math.abs(target - next) < 1e-4 ? target : next
-        render()
-      }
-      raf = requestAnimationFrame(tick)
-    }
-
-    syncTarget()
+    measureBounds()
+    target = positionAt(readProgress(), laps, steps)
     pos.current.v = target
     render()
     window.addEventListener("scroll", syncTarget, { passive: true })
     window.addEventListener("wheel", onWheel, { passive: true })
-    raf = requestAnimationFrame(tick)
 
     return () => {
-      cancelAnimationFrame(raf)
+      if (raf) cancelAnimationFrame(raf)
       window.removeEventListener("scroll", syncTarget)
       window.removeEventListener("wheel", onWheel)
     }
-  }, [count, steps, loop, reduced, render, offsetTop, boundsOf])
+  }, [count, steps, loop, reduced, render, measureBounds])
 
   React.useEffect(() => {
     const cap = capRef.current
@@ -375,7 +416,14 @@ export default function ArcCardCarousel({
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={encodeURI(it.src)} alt={it.alt ?? ""} draggable={false} decoding="async" />
+            <img
+              src={encodeURI(it.src)}
+              alt={it.alt ?? ""}
+              draggable={false}
+              decoding="async"
+              loading={i < count ? "eager" : "lazy"}
+              fetchPriority="low"
+            />
           </div>
         ))}
         {showCaption && current && (

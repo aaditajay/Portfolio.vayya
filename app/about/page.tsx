@@ -2,92 +2,68 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
 import Closing from "@/components/Closing";
+import RichLine from "@/components/RichLine";
 import { ArrowLink } from "@/components/bits";
-import { certifications, education, site, skills } from "@/content/site";
+import { defaultPages } from "@/lib/cms/files-source";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export const metadata: Metadata = {
-  title: "About",
-  description:
-    "Who Aadit Ajay is beyond the roles: a final-year CSE student from Kerala drawn to the space between an idea and its execution.",
-};
+type ApproachStep = { title: string; detail: string };
 
-const beliefs = [
-  "People are the plan.",
-  "Ideas need people who can execute.",
-  "Understand the problem first. Technology comes after.",
-  "Good management is invisible when it works.",
-  "Building together beats building alone.",
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getSiteContent();
+  const p = pages?.about ?? defaultPages.about;
+  return { title: p.seoTitle, description: p.seoDescription };
+}
 
-const approach = [
-  ["Understand the objective", "Why does this need to happen, and what does done actually look like?"],
-  ["Find the people & resources", "Who needs to be involved, what do we have, and what is missing?"],
-  ["Create structure", "Turn a loose idea into roles, timelines and a plan everyone can see."],
-  ["Coordinate execution", "Stay close to the work, keep people connected, clear what is blocking them."],
-  ["Track & adapt", "Notice early when something drifts, and adjust without losing the goal."],
-  ["Reach the outcome", "Make sure the work lands somewhere meaningful, not just somewhere finished."],
-];
+export default async function About() {
+  const { certifications, education, site, skills, pages } = await getSiteContent();
+  const p = pages?.about ?? defaultPages.about;
+  const ex = (p.extra ?? {}) as Record<string, unknown>;
 
-const interests = [
-  "Technology & AI",
-  "Communities & people",
-  "Events & experiences",
-  "Product ideas",
-  "Leadership & communication",
-  "How organisations really operate",
-];
+  const str = (k: string, fb = "") => (typeof ex[k] === "string" ? (ex[k] as string) : fb);
+  const openingParagraphs = Array.isArray(ex.openingParagraphs) ? (ex.openingParagraphs as string[]) : [];
+  const beliefs = Array.isArray(ex.beliefs) ? (ex.beliefs as string[]) : [];
+  const approach = Array.isArray(ex.approach) ? (ex.approach as ApproachStep[]) : [];
+  const interests = Array.isArray(ex.interests) ? (ex.interests as string[]) : [];
 
-export default function About() {
   return (
     <>
-      {/* Reference 2 — editorial portrait + oversized statement */}
       <section className="about-hero" aria-labelledby="about-title">
         <div className="about-hero__portrait">
           <Image
             src={site.portraitUrl}
-            alt="Aadit Ajay smiling at the camera, wearing a light blue linen shirt."
-            width={3212}
-            height={3184}
+            alt={site.portraitAlt || `${site.name} portrait`}
+            width={1400}
+            height={1388}
             priority
             sizes="(max-width: 900px) 100vw, 45vw"
           />
         </div>
         <div className="about-hero__text">
-          <p className="label">About — Aadit Ajay</p>
+          <p className="label">{p.eyebrow}</p>
           <h1 id="about-title" className="statement">
-            <span className="statement__muted">Where ideas gain momentum.</span> Bringing together people, strategy,
-            and execution to turn ambitious goals into real outcomes.<sup aria-hidden="true">®</sup>
+            <span className="statement__muted">{p.title}</span> {p.lede}
+            <sup aria-hidden="true">®</sup>
           </h1>
         </div>
       </section>
 
       <section className="about-block" aria-labelledby="opening-title">
         <div className="wrap about-grid">
-          <p className="label">01 — Opening</p>
+          <p className="label">{str("openingEyebrow", "01 — Opening")}</p>
           <div>
             <Reveal>
               <h2 id="opening-title" className="display-l">
-                I&rsquo;m interested in what happens when people, ideas and technology <em>come together.</em>
+                <RichLine text={str("openingTitle")} />
               </h2>
             </Reveal>
             <Reveal className="columns" delay={120}>
-              <p className="lede">
-                I&rsquo;m Aadit Ajay, a final-year Computer Science and Engineering student from Kollam, Kerala, with a strong interest in
-                project management, strategy, technology and community building.
-              </p>
-              <p>
-                Over time I&rsquo;ve found myself drawn to roles where I can bring structure to ideas, coordinate
-                people, understand problems and help move initiatives forward.
-              </p>
-              <p>
-                I like being involved in the bigger picture: understanding why something needs to happen, working out
-                how to make it happen, bringing the right people together, and staying close to execution.
-              </p>
-              <p>
-                Technology is a big part of how I think and work. I build software projects, experiment with AI tools,
-                explore product ideas, and use technology to solve practical problems.
-              </p>
-              <p className="pull">But what interests me most is the space between an idea and its execution.</p>
+              {openingParagraphs.map((para, i) => (
+                <p key={i} className={i === 0 ? "lede" : undefined}>
+                  {para}
+                </p>
+              ))}
+              {str("openingPullQuote") && <p className="pull">{str("openingPullQuote")}</p>}
             </Reveal>
           </div>
         </div>
@@ -96,12 +72,12 @@ export default function About() {
       <section className="beliefs" aria-labelledby="beliefs-title">
         <div className="wrap">
           <p className="label label--light" id="beliefs-title">
-            02 — What I believe
+            {str("beliefsEyebrow", "02 — What I believe")}
           </p>
           <ol className="beliefs__list">
             {beliefs.map((b, i) => (
               <Reveal as="li" key={b} delay={i * 50}>
-                <span className="beliefs__num">0{i + 1}</span>
+                <span className="beliefs__num">{String(i + 1).padStart(2, "0")}</span>
                 {b}
               </Reveal>
             ))}
@@ -111,17 +87,17 @@ export default function About() {
 
       <section className="about-block" aria-labelledby="approach-title">
         <div className="wrap about-grid">
-          <p className="label">03 — How I work</p>
+          <p className="label">{str("approachEyebrow", "03 — How I work")}</p>
           <div>
             <h2 id="approach-title" className="display-l">
-              Six steps, <em>roughly in this order.</em>
+              <RichLine text={str("approachTitle")} />
             </h2>
             <ol className="steps">
-              {approach.map(([t, d], i) => (
-                <Reveal as="li" key={t} className="step" delay={(i % 3) * 80}>
+              {approach.map((step, i) => (
+                <Reveal as="li" key={step.title} className="step" delay={(i % 3) * 80}>
                   <span className="step__num">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="step__title">{t}</h3>
-                  <p>{d}</p>
+                  <h3 className="step__title">{step.title}</h3>
+                  <p>{step.detail}</p>
                 </Reveal>
               ))}
             </ol>
@@ -131,10 +107,12 @@ export default function About() {
 
       <section className="about-block about-block--rule" aria-labelledby="beyond-title">
         <div className="wrap about-grid">
-          <p className="label">04 — Beyond work</p>
+          <p className="label">{str("beyondEyebrow", "04 — Beyond work")}</p>
           <div className="split">
             <div>
-              <h2 id="beyond-title" className="display-m">What keeps me curious.</h2>
+              <h2 id="beyond-title" className="display-m">
+                {str("beyondTitle", "What keeps me curious.")}
+              </h2>
               <ul className="interests">
                 {interests.map((x) => (
                   <li key={x}>{x}</li>
@@ -142,7 +120,7 @@ export default function About() {
               </ul>
             </div>
             <div className="edu">
-              <p className="label">Education</p>
+              <p className="label">{str("eduEyebrow", "Education")}</p>
               {education.map((e) => (
                 <div key={e.institution} className="edu__item">
                   <p className="edu__school">{e.institution}</p>
@@ -151,7 +129,7 @@ export default function About() {
                   <p className="edu__year">{e.years}</p>
                 </div>
               ))}
-              <ArrowLink href="/experience">See the experience dossier</ArrowLink>
+              <ArrowLink href="/experience">{str("eduLinkLabel", "See the experience dossier")}</ArrowLink>
             </div>
           </div>
         </div>
@@ -159,10 +137,10 @@ export default function About() {
 
       <section className="about-block about-block--rule" aria-labelledby="toolkit-title">
         <div className="wrap about-grid">
-          <p className="label">05 — Toolkit</p>
+          <p className="label">{str("toolkitEyebrow", "05 — Toolkit")}</p>
           <div>
             <h2 id="toolkit-title" className="display-m">
-              What I work <em>with.</em>
+              <RichLine text={str("toolkitTitle")} />
             </h2>
             <dl className="toolkit">
               {skills.map((g) => (
@@ -172,7 +150,7 @@ export default function About() {
                 </div>
               ))}
             </dl>
-            <p className="label toolkit__certs-label">Training &amp; certifications</p>
+            <p className="label toolkit__certs-label">{str("certsLabel", "Training & certifications")}</p>
             <ul className="toolkit__certs">
               {certifications.map((c) => (
                 <li key={c.name}>
@@ -184,7 +162,7 @@ export default function About() {
         </div>
       </section>
 
-      <Closing line={<>Building something together is more interesting than building it <em>alone.</em></>} />
+      <Closing line={p.closingLine ? <RichLine text={p.closingLine} /> : undefined} />
     </>
   );
 }

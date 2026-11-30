@@ -3,19 +3,26 @@ import Closing from "@/components/Closing";
 import ProjectsArc from "@/components/ProjectsArc";
 import ExperienceList from "@/components/ExperienceList";
 import EventsCarousel from "@/components/EventsCarousel";
+import RichLine from "@/components/RichLine";
 import { ArrowLink } from "@/components/bits";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
-import { site } from "@/content/site";
-import { events } from "@/content/events";
+import { defaultHomeSections } from "@/lib/cms/files-source";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export default function Home() {
+export default async function Home() {
+  const { site, events, projects, placeholder, testimonials, homeSections } = await getSiteContent();
+  const sections = (homeSections?.length ? homeSections : defaultHomeSections).filter((s) => s.isVisible);
+  const wordmark = site.heroWordmark || "AADIT.";
+  const wordBase = wordmark.endsWith(".") ? wordmark.slice(0, -1) : wordmark;
+  const wordDot = wordmark.endsWith(".");
+
   return (
     <>
       {/* 1 — Cinematic landing */}
       <section id="hero" className="hero" aria-labelledby="hero-title">
         <Image
-          src="/images/landing.jpg"
-          alt="Aadit seen from behind, hands on hips, looking out over green paddy fields under an overcast sky. His black shirt has an embroidered tiger among flowers."
+          src={site.heroImage || "/images/landing.webp"}
+          alt={site.heroImageAlt || ""}
           fill
           priority
           sizes="100vw"
@@ -25,7 +32,7 @@ export default function Home() {
         <div className="grain" aria-hidden="true" />
 
         <h1 id="hero-title" className="sr-only">
-          Aadit Ajay — {site.roles.join(", ")}
+          {site.name} — {site.roles.join(", ")}
         </h1>
 
         <ul className="hero__roles" aria-hidden="true">
@@ -42,109 +49,146 @@ export default function Home() {
           </div>
 
           <div className="hero__name">
-            {/* Set site.resumeUrl in content/site.ts once the resume link is ready. */}
             <a
               href={site.resumeUrl ? encodeURI(site.resumeUrl) : "#"}
               className="hero__btn"
-              {...(site.resumeUrl ? { target: "_blank", rel: "noopener noreferrer" } : { "aria-disabled": true, title: "Resume link coming soon" })}
+              {...(site.resumeUrl
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : { "aria-disabled": true, title: "Resume link coming soon" })}
             >
               Resume<span aria-hidden="true">↗</span>
             </a>
             <span className="hero__wordmark" aria-hidden="true">
-              AADIT<span>.</span>
+              {wordBase}
+              {wordDot && <span>.</span>}
             </span>
           </div>
         </div>
       </section>
 
-      {/* 2 — Hello / about (Reference 2) */}
-      <section id="intro" className="about-hero about-hero--home" aria-labelledby="intro-title">
-        <div className="about-hero__portrait">
-          <Image
-            src={site.portraitUrl}
-            alt="Aadit Ajay smiling at the camera, wearing a light blue linen shirt."
-            width={3212}
-            height={3184}
-            sizes="(max-width: 900px) 100vw, 45vw"
-          />
-        </div>
-        <div className="about-hero__text">
-          <p className="label">01 — Hello</p>
-          <h2 id="intro-title" className="statement">
-            <span className="statement__muted">Where ideas gain momentum.</span> Bringing together people, strategy,
-            and execution to turn ambitious goals into real outcomes.<sup aria-hidden="true">®</sup>
-          </h2>
-          <ArrowLink href="/about" className="about-hero__link">
-            More about me
-          </ArrowLink>
-        </div>
-      </section>
+      {sections.map((sec) => {
+        switch (sec.key) {
+          case "intro":
+            return (
+              <section key="intro" id="intro" className="about-hero about-hero--home" aria-labelledby="intro-title">
+                <div className="about-hero__portrait">
+                  <Image
+                    src={site.portraitUrl}
+                    alt={site.portraitAlt || `${site.name} portrait`}
+                    width={1400}
+                    height={1388}
+                    sizes="(max-width: 900px) 100vw, 45vw"
+                  />
+                </div>
+                <div className="about-hero__text">
+                  <p className="label">{sec.eyebrow}</p>
+                  <h2 id="intro-title" className="statement">
+                    <span className="statement__muted">{sec.title}</span> {sec.subtitle}
+                    <sup aria-hidden="true">®</sup>
+                  </h2>
+                  {sec.ctaLabel && sec.ctaHref && (
+                    <ArrowLink href={sec.ctaHref} className="about-hero__link">
+                      {sec.ctaLabel}
+                    </ArrowLink>
+                  )}
+                </div>
+              </section>
+            );
 
-      {/* 3 — Experience */}
-      <section id="experience" className="paper xp-section" aria-labelledby="xp-title">
-        <div className="wrap">
-          <div className="section-head section-head--split">
-            <div>
-              <p className="label">02 — Experience</p>
-              <h2 id="xp-title" className="display-l">
-                Where I&rsquo;ve <em>worked.</em>
-              </h2>
-            </div>
-            <ArrowLink href="/experience">Full experience</ArrowLink>
-          </div>
-          <ExperienceList />
-        </div>
-      </section>
+          case "experience":
+            return (
+              <section key="experience" id="experience" className="paper xp-section" aria-labelledby="xp-title">
+                <div className="wrap">
+                  <div className="section-head section-head--split">
+                    <div>
+                      <p className="label">{sec.eyebrow}</p>
+                      <h2 id="xp-title" className="display-l">
+                        <RichLine text={sec.title} />
+                      </h2>
+                    </div>
+                    {sec.ctaLabel && sec.ctaHref && <ArrowLink href={sec.ctaHref}>{sec.ctaLabel}</ArrowLink>}
+                  </div>
+                  <ExperienceList limit={sec.itemLimit} />
+                </div>
+              </section>
+            );
 
-      {/* 4 — Selected projects */}
-      <section className="showcase showcase--arc" aria-labelledby="projects-title">
-        <div className="wrap">
-          <div className="section-head section-head--split">
-            <div>
-              <p className="label">03 — Selected work</p>
-              <h2 id="projects-title" className="display-l">
-                Things I&rsquo;ve <em>built.</em>
-              </h2>
-            </div>
-            <ArrowLink href="/projects">All projects, in detail</ArrowLink>
-          </div>
-        </div>
-        <ProjectsArc />
-      </section>
+          case "projects": {
+            const list = typeof sec.itemLimit === "number" && sec.itemLimit > 0 ? projects.slice(0, sec.itemLimit) : projects;
+            return (
+              <section key="projects" className="showcase showcase--arc" aria-labelledby="projects-title">
+                <div className="wrap">
+                  <div className="section-head section-head--split">
+                    <div>
+                      <p className="label">{sec.eyebrow}</p>
+                      <h2 id="projects-title" className="display-l">
+                        <RichLine text={sec.title} />
+                      </h2>
+                    </div>
+                    {sec.ctaLabel && sec.ctaHref && <ArrowLink href={sec.ctaHref}>{sec.ctaLabel}</ArrowLink>}
+                  </div>
+                </div>
+                <ProjectsArc projects={list} placeholder={placeholder} />
+              </section>
+            );
+          }
 
-      {/* 5 — Events & initiatives */}
-      <section className="glass-section" aria-labelledby="events-title">
-        <div className="wrap">
-          <div className="section-head section-head--split">
-            <div>
-              <p className="label">04 — Events &amp; initiatives</p>
-              <h2 id="events-title" className="display-l">
-                People, places, <em>things brought together.</em>
-              </h2>
-            </div>
-            <ArrowLink href="/events">The full journal</ArrowLink>
-          </div>
-        </div>
-        <EventsCarousel events={events.slice(0, 6)} />
-      </section>
+          case "events": {
+            const list = events.slice(0, sec.itemLimit && sec.itemLimit > 0 ? sec.itemLimit : 6);
+            return (
+              <section key="events" className="glass-section" aria-labelledby="events-title">
+                <div className="wrap">
+                  <div className="section-head section-head--split">
+                    <div>
+                      <p className="label">{sec.eyebrow}</p>
+                      <h2 id="events-title" className="display-l">
+                        <RichLine text={sec.title} />
+                      </h2>
+                    </div>
+                    {sec.ctaLabel && sec.ctaHref && <ArrowLink href={sec.ctaHref}>{sec.ctaLabel}</ArrowLink>}
+                  </div>
+                </div>
+                <EventsCarousel events={list} placeholder={placeholder} />
+              </section>
+            );
+          }
 
-      {/* 6 — Testimonials preview */}
-      <section className="words" aria-labelledby="words-title">
-        <div className="wrap">
-          <div className="section-head section-head--split">
-            <div>
-              <p className="label">05 — In other words</p>
-              <h2 id="words-title" className="display-l">
-                From people I&rsquo;ve <em>worked with.</em>
-              </h2>
-            </div>
-            <ArrowLink href="/testimonials">Testimonials</ArrowLink>
-          </div>
-          <TestimonialCarousel />
-        </div>
-      </section>
+          case "testimonials": {
+            if (testimonials.length === 0) return null;
+            const list =
+              typeof sec.itemLimit === "number" && sec.itemLimit > 0 ? testimonials.slice(0, sec.itemLimit) : testimonials;
+            return (
+              <section key="testimonials" className="words" aria-labelledby="words-title">
+                <div className="wrap">
+                  <div className="section-head section-head--split">
+                    <div>
+                      <p className="label">{sec.eyebrow}</p>
+                      <h2 id="words-title" className="display-l">
+                        <RichLine text={sec.title} />
+                      </h2>
+                    </div>
+                    {sec.ctaLabel && sec.ctaHref && <ArrowLink href={sec.ctaHref}>{sec.ctaLabel}</ArrowLink>}
+                  </div>
+                  <TestimonialCarousel testimonials={list} placeholder={placeholder} />
+                </div>
+              </section>
+            );
+          }
 
-      <Closing />
+          case "closing":
+            return (
+              <Closing
+                key="closing"
+                eyebrow={sec.eyebrow || undefined}
+                line={sec.title ? <RichLine text={sec.title} /> : undefined}
+                ask={sec.subtitle || undefined}
+              />
+            );
+
+          default:
+            return null;
+        }
+      })}
     </>
   );
 }

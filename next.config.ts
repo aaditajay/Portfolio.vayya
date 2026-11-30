@@ -25,8 +25,36 @@ function getNetworkOrigins(): string[] {
   );
 }
 
+function supabaseImagePattern() {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    return {
+      protocol: u.protocol.replace(":", "") as "https" | "http",
+      hostname: u.hostname,
+      pathname: "/storage/v1/object/public/**",
+    };
+  } catch {
+    return null;
+  }
+}
+
+const specificPattern = supabaseImagePattern();
+
 const nextConfig: NextConfig = {
-  images: { formats: ["image/avif", "image/webp"] },
+  images: {
+    formats: ["image/avif", "image/webp"],
+    remotePatterns: [
+      ...(specificPattern ? [specificPattern] : []),
+      { protocol: "https", hostname: "**.supabase.co", pathname: "/storage/v1/object/public/**" },
+    ],
+  },
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "16mb",
+    },
+  },
   allowedDevOrigins: getNetworkOrigins(),
 };
 

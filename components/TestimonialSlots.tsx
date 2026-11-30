@@ -1,10 +1,10 @@
 import Image from "next/image";
-import { testimonials, testimonialSlots } from "@/content/testimonials";
-import { PLACEHOLDER } from "@/content/site";
+import { getSiteContent } from "@/lib/cms/get-content";
 import Reveal from "./Reveal";
 
 /** Real testimonials when they exist; otherwise clearly marked empty slots. */
-export default function TestimonialSlots({ limit }: { limit?: number }) {
+export default async function TestimonialSlots({ limit }: { limit?: number }) {
+  const { testimonials, testimonialSlots, placeholder: PLACEHOLDER } = await getSiteContent();
   if (testimonials.length > 0) {
     return (
       <div className="quotes">

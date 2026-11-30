@@ -1,12 +1,15 @@
 import Link from "next/link";
-import { nav, site } from "@/content/site";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export default function Footer() {
+export default async function Footer() {
+  const { nav, site } = await getSiteContent();
+  const hasTestimonials = nav.some((n) => n.href === "/testimonials");
+
   return (
     <footer className="footer">
       <div className="footer__grid wrap">
         <div>
-          <p className="footer__name">Aadit Ajay</p>
+          <p className="footer__name">{site.name}</p>
           <p className="footer__line">{site.tagline}</p>
         </div>
         <nav aria-label="Footer">
@@ -16,9 +19,11 @@ export default function Footer() {
                 <Link href={n.href}>{n.label}</Link>
               </li>
             ))}
-            <li>
-              <Link href="/testimonials">Testimonials</Link>
-            </li>
+            {!hasTestimonials && (
+              <li>
+                <Link href="/testimonials">Testimonials</Link>
+              </li>
+            )}
           </ul>
         </nav>
         <ul className="footer__list">
@@ -35,7 +40,7 @@ export default function Footer() {
         </ul>
       </div>
       <div className="footer__base wrap">
-        <span>© 2026 Aadit Ajay</span>
+        <span>{site.footerCopyright || `© 2026 ${site.name}`}</span>
         <span>{site.location}</span>
       </div>
     </footer>

@@ -34,7 +34,7 @@ export const events: Event[] = [
     role: "Core Coordinator",
     about: "A two-day gathering for selected µLearn interns and interest group (IG) leaders.",
     contribution: "Served as one of the core coordinators of the gathering.",
-    image: "/images/Events/Amuse 26.png",
+    image: "/images/Events/Amuse 26.webp",
     featured: true,
   },
   {
@@ -50,7 +50,7 @@ export const events: Event[] = [
       "µLearn Foundation hosted two initiatives at Huddle Global 2026 — Tech Unplugged (a deep-tech mentorship space at the Startup Conclave pairing startup founders with experienced mentors) and AI Evolve → Beyond Borders (uniting AI enthusiasts, innovators, founders, and industry leaders to connect regional innovation with global opportunities).",
     contribution:
       "Helped coordinate both initiatives, connecting founders, emerging talent, mentors, and industry leaders across the conclave.",
-    image: "/images/Events/Huddle Global.png",
+    image: "/images/Events/Huddle Global.webp",
     featured: true,
   },
   {
@@ -69,7 +69,7 @@ export const events: Event[] = [
       { figure: "100+", label: "campus leads across Kerala" },
       { figure: "2 days", label: "flagship leadership training" },
     ],
-    image: "/images/Events/Mutate 26.png",
+    image: "/images/Events/Mutate 26.webp",
     featured: true,
   },
   {
@@ -84,7 +84,7 @@ export const events: Event[] = [
       "An HR conclave by HR Evolve that brought HR professionals and leaders together around the future of work, human potential, and intelligent technology.",
     contribution:
       "Maintained the complete digital presence for HR Evolve at Elevate 2026 and served in charge of end-to-end event operations.",
-    image: "/images/Events/Elevate 26.png",
+    image: "/images/Events/Elevate 26.webp",
     featured: true,
   },
   {
@@ -98,7 +98,7 @@ export const events: Event[] = [
     about: "A Purple Movement gathering that brought together 250+ delegates.",
     contribution: "Led the strategy for the event as the movement's Strategic Lead.",
     facts: [{ figure: "250+", label: "delegates" }],
-    image: "/images/Events/Beyond_80.png",
+    image: "/images/Events/Beyond_80.webp",
     featured: true,
   },
   {
@@ -117,7 +117,7 @@ export const events: Event[] = [
       { figure: "10+", label: "countries" },
       { figure: "24h", label: "relay" },
     ],
-    image: "/images/Events/Ai+Compassion.png",
+    image: "/images/Events/Ai+Compassion.webp",
   },
   {
     slug: "inside-series",

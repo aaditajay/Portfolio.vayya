@@ -13,7 +13,7 @@ export const site = {
     "Aadit Ajay — final-year Computer Science student, project manager, product builder and strategist. A personal archive of roles, projects, events and initiatives.",
   /** Put the PDF in /public (e.g. /resume.pdf) and set the path here. */
   resumeUrl: "/Aadit Ajay Resume Pink.pdf" as string | null,
-  portraitUrl: "/images/Pfp.png",
+  portraitUrl: "/images/Pfp.webp",
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/aaditajay", handle: "in/aaditajay" },
     { label: "GitHub", href: "https://github.com/aaditajay", handle: "aaditajay" },
@@ -26,7 +26,7 @@ export const site = {
  * missing (projects, events, testimonials). 16:9, cropped from the screenshot
  * in /public. Replace per item by pointing its `image` at a real file.
  */
-export const PLACEHOLDER = "/images/placeholder.jpg";
+export const PLACEHOLDER = "/images/placeholder.webp";
 
 export const nav = [
   { href: "/", label: "Home" },

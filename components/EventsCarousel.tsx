@@ -2,13 +2,12 @@
 
 import { useMemo, useState } from "react";
 import type { Event } from "@/content/events";
-import { PLACEHOLDER } from "@/content/site";
 import { altFor } from "./bits";
 import ItemModal, { type ItemModalData } from "./ItemModal";
 import LiquidGlassCarousel from "./ui/LiquidGlassCarousel";
 
 /** Events fed into Aadit's liquid glass carousel, with preview modal on click. */
-export default function EventsCarousel({ events }: { events: Event[] }) {
+export default function EventsCarousel({ events, placeholder: PLACEHOLDER }: { events: Event[]; placeholder: string }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const key = events.map((e) => `${e.slug}:${e.image ?? ""}:${e.title}`).join("|");
   // Stable array: the carousel rebuilds its WebGL scene only if event items actually change.

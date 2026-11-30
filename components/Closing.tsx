@@ -1,24 +1,31 @@
-import { site } from "@/content/site";
+import type { ReactNode } from "react";
+import { getSiteContent } from "@/lib/cms/get-content";
 import Reveal from "./Reveal";
+import RichLine from "./RichLine";
 
-export default function Closing({
-  line = (
-    <>
-      Good things happen when the right people <em>get together.</em>
-    </>
-  ),
+export default async function Closing({
+  line,
+  eyebrow,
+  ask,
 }: {
-  line?: React.ReactNode;
+  line?: ReactNode;
+  eyebrow?: string;
+  ask?: string;
 }) {
+  const { site } = await getSiteContent();
+  const resolvedLine = line ?? <RichLine text={site.closingLine || "Good things happen when the right people *get together.*"} />;
+  const resolvedEyebrow = eyebrow || site.closingEyebrow || "Last page";
+  const resolvedAsk = ask || site.closingAsk || "Have an idea? Let's make something happen.";
+
   return (
     <section className="closing" aria-labelledby="closing-title">
       <div className="wrap">
-        <p className="label label--light">Last page</p>
+        <p className="label label--light">{resolvedEyebrow}</p>
         <h2 id="closing-title" className="closing__title">
-          {line}
+          {resolvedLine}
         </h2>
         <Reveal className="closing__row" delay={150}>
-          <p className="closing__ask">Have an idea? Let&rsquo;s make something happen.</p>
+          <p className="closing__ask">{resolvedAsk}</p>
           <a className="closing__email" href={`mailto:${site.email}`}>
             {site.email}
             <span aria-hidden="true"> ↗</span>

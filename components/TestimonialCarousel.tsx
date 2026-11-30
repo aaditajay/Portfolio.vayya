@@ -2,29 +2,9 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PLACEHOLDER } from "@/content/site";
-import { testimonials } from "@/content/testimonials";
+import type { Testimonial } from "@/lib/cms/types";
 
 export type Quote = { quote: string; name: string; role: string; org: string; photo?: string };
-
-/** Default quotes backed by content/testimonials.ts (with placeholder fallback). */
-export const placeholderQuotes: Quote[] = testimonials.length
-  ? testimonials.map((t) => ({
-      quote: t.quote,
-      name: t.name,
-      role: t.designation,
-      org: t.organisation,
-      photo: t.photo ?? PLACEHOLDER,
-    }))
-  : [
-      {
-        quote: "Aadit brings rare clarity to fast-moving projects and keeps cross-functional teams aligned.",
-        name: "Placeholder Name",
-        role: "Programme Lead",
-        org: "Community Partner",
-        photo: PLACEHOLDER,
-      },
-    ];
 
 const INTERVAL = 6000;
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -34,7 +14,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
  * bars, counter and prev/next. Auto-advances; pauses on hover/focus and for
  * reduced-motion users.
  */
-export default function TestimonialCarousel({ quotes = placeholderQuotes }: { quotes?: Quote[] }) {
+export default function TestimonialCarousel({ testimonials, placeholder: PLACEHOLDER }: { testimonials: Testimonial[]; placeholder: string }) {
+  const quotes: Quote[] = testimonials.map((t) => ({ quote: t.quote, name: t.name, role: t.designation, org: t.organisation, photo: t.photo ?? PLACEHOLDER }));
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
@@ -72,6 +53,7 @@ export default function TestimonialCarousel({ quotes = placeholderQuotes }: { qu
   }, [i, paused, reduced, inView, n, go, tick]);
 
   const q = quotes[i];
+  if (!q) return null;
   return (
     <div
       ref={root}

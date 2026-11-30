@@ -3,12 +3,11 @@
 import { useMemo, useState } from "react";
 import ArcCardCarousel, { type ArcCardItem } from "./ArcCardCarousel";
 import ItemModal, { type ItemModalData } from "./ItemModal";
-import { projects } from "@/content/projects";
 import { altFor } from "./bits";
-import { PLACEHOLDER } from "@/content/site";
+import type { Project } from "@/lib/cms/types";
 
 /** The five projects as 16:9 cards on the arc, with quick-view modal on selection. */
-export default function ProjectsArc() {
+export default function ProjectsArc({ projects, placeholder: PLACEHOLDER }: { projects: Project[]; placeholder: string }) {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
 
   const items: ArcCardItem[] = useMemo(
@@ -19,7 +18,7 @@ export default function ProjectsArc() {
         title: p.name,
         meta: [p.category, p.stack.slice(0, 3).join(", ")].filter(Boolean).join("  ·  "),
       })),
-    []
+    [projects, PLACEHOLDER]
   );
 
   const selectedProject = selectedIndex !== null ? projects[selectedIndex] ?? null : null;

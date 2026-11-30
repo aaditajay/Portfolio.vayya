@@ -397,7 +397,7 @@ function createCarousel(
     return null;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(dpr);
   renderer.setSize(W, H);
   renderer.setClearColor(hexToNumber(options.background), 1);
@@ -430,43 +430,55 @@ function createCarousel(
 
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
-  const sources: Source[] = items.map((img) => {
-    const s: Source = {
-      tex: null,
-      aspect: img.aspect || PORTRAIT_ASPECT,
-      locked: img.aspect != null,
-    };
-    loader.load(
-      encodeURI(img.src),
-      (tex) => {
-        if (renderer.capabilities.isWebGL2) {
-          tex.minFilter = THREE.LinearMipmapLinearFilter;
-          tex.generateMipmaps = true;
-        } else {
-          tex.minFilter = THREE.LinearFilter;
-          tex.generateMipmaps = false;
-        }
-        tex.magFilter = THREE.LinearFilter;
-        tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-        tex.colorSpace = THREE.SRGBColorSpace;
-        if (!s.locked && tex.image) {
-          s.aspect = tex.image.width / tex.image.height;
-        }
-        s.tex = tex;
-        recomputeTotal();
-        if (!userInteracted) {
-          scroll = centerForIndex(0);
-          target = scroll;
-        }
-        triggerRender();
-      },
-      undefined,
-      () => {
-        s.aspect = s.aspect || PORTRAIT_ASPECT;
-      },
-    );
-    return s;
-  });
+  const sources: Source[] = items.map((img) => ({
+    tex: null,
+    aspect: img.aspect || PORTRAIT_ASPECT,
+    locked: img.aspect != null,
+  }));
+
+  let alive = true;
+  let texturesRequested = false;
+  function loadTextures() {
+    if (texturesRequested || !alive) return;
+    texturesRequested = true;
+    items.forEach((img, idx) => {
+      const s = sources[idx];
+      if (!s) return;
+      loader.load(
+        encodeURI(img.src),
+        (tex) => {
+          if (!alive) {
+            tex.dispose();
+            return;
+          }
+          if (renderer.capabilities.isWebGL2) {
+            tex.minFilter = THREE.LinearMipmapLinearFilter;
+            tex.generateMipmaps = true;
+          } else {
+            tex.minFilter = THREE.LinearFilter;
+            tex.generateMipmaps = false;
+          }
+          tex.magFilter = THREE.LinearFilter;
+          tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+          tex.colorSpace = THREE.SRGBColorSpace;
+          if (!s.locked && tex.image) {
+            s.aspect = tex.image.width / tex.image.height;
+          }
+          s.tex = tex;
+          recomputeTotal();
+          if (!userInteracted) {
+            scroll = centerForIndex(0);
+            target = scroll;
+          }
+          triggerRender();
+        },
+        undefined,
+        () => {
+          s.aspect = s.aspect || PORTRAIT_ASPECT;
+        },
+      );
+    });
+  }
 
   function slotWidth(srcIndex: number) {
     return at(sources, srcIndex).aspect * PANEL_H + GAP;
@@ -1397,7 +1409,7 @@ function createCarousel(
     camera.top = H / 2;
     camera.bottom = -H / 2;
     camera.updateProjectionMatrix();
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     renderer.setPixelRatio(ratio);
     const rw = Math.max(1, Math.round(W * ratio));
     const rh = Math.max(1, Math.round(H * ratio));
@@ -1410,6 +1422,21 @@ function createCarousel(
     renderFrame();
   }
 
+  const preloadObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (entry?.isIntersecting) {
+        loadTextures();
+        preloadObserver.disconnect();
+      }
+    },
+    { rootMargin: "900px 0px" },
+  );
+  preloadObserver.observe(mount);
+  const preloadTimer = window.setTimeout(loadTextures, 1200);
+  if (visible || initialRect.top < window.innerHeight + 900) {
+    loadTextures();
+  }
+
   const resizeObserver = new ResizeObserver(onResize);
   resizeObserver.observe(mount);
   const intersection = new IntersectionObserver(([entry]) => {
@@ -1417,6 +1444,7 @@ function createCarousel(
     if (!box || (box.width === 0 && box.height === 0)) return;
     visible = entry?.isIntersecting ?? true;
     if (visible) {
+      loadTextures();
       maybePlayEntry();
       startLoop();
     }
@@ -1428,8 +1456,11 @@ function createCarousel(
   document.addEventListener("visibilitychange", onVisibility);
 
   function destroy() {
+    alive = false;
     running = false;
+    window.clearTimeout(preloadTimer);
     cancelAnimationFrame(raf);
+    preloadObserver.disconnect();
     resizeObserver.disconnect();
     intersection.disconnect();
     document.removeEventListener("visibilitychange", onVisibility);

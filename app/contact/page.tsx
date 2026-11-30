@@ -1,29 +1,35 @@
 import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import CopyEmail from "@/components/CopyEmail";
-import { site } from "@/content/site";
+import RichLine from "@/components/RichLine";
+import { defaultPages } from "@/lib/cms/files-source";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Get in touch with Aadit Ajay about a project, an opportunity, a collaboration or a conversation.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getSiteContent();
+  const p = pages?.contact ?? defaultPages.contact;
+  return { title: p.seoTitle, description: p.seoDescription };
+}
 
-export default function Contact() {
+export default async function Contact() {
+  const { site, pages } = await getSiteContent();
+  const p = pages?.contact ?? defaultPages.contact;
+  const ex = (p.extra ?? {}) as Record<string, unknown>;
+  const whereSuffix =
+    typeof ex.whereSuffix === "string" ? ex.whereSuffix : "I usually reply within a few days.";
+
   return (
     <section className="contact" aria-labelledby="contact-title">
       <div className="grain" aria-hidden="true" />
       <div className="wrap">
-        <p className="label label--light">Contact</p>
+        <p className="label label--light">{p.eyebrow}</p>
         <Reveal>
           <h1 id="contact-title" className="contact__title">
-            Have something <em>in mind?</em>
+            <RichLine text={p.title} />
           </h1>
         </Reveal>
         <Reveal className="contact__grid" delay={120}>
-          <p className="contact__lede">
-            Whether it&rsquo;s a project, an opportunity, a collaboration, or just an interesting conversation,
-            I&rsquo;d be happy to connect.
-          </p>
+          <p className="contact__lede">{p.lede}</p>
           <div className="contact__mail">
             <a href={`mailto:${site.email}`} className="contact__email">
               {site.email}
@@ -41,7 +47,9 @@ export default function Contact() {
             </li>
           ))}
         </ul>
-        <p className="contact__where">Based in {site.location}. I usually reply within a few days.</p>
+        <p className="contact__where">
+          Based in {site.location}. {whereSuffix}
+        </p>
       </div>
     </section>
   );

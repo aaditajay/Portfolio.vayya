@@ -3,13 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { nav } from "@/content/site";
+import type { NavItem } from "@/lib/cms/types";
 
 /**
  * Over the home hero the nav is transparent with light text; once the hero
  * scrolls away (and on every other page) it becomes a solid paper bar.
  */
-export default function Nav() {
+export default function Nav({
+  nav,
+  logoUrl = "/icons/Icon.svg",
+  brandName = "Aadit Ajay",
+  footNote = "Kerala, India — aaditajay@gmail.com",
+}: {
+  nav: NavItem[];
+  logoUrl?: string;
+  brandName?: string;
+  footNote?: string;
+}) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const [overHero, setOverHero] = useState(isHome);
@@ -60,9 +70,9 @@ export default function Nav() {
         Skip to content
       </a>
       <div className="nav__bar">
-        <Link href="/" className="nav__brand" aria-label="Aadit Ajay — home">
+        <Link href="/" className="nav__brand" aria-label={`${brandName} — home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/Icon.svg" alt="" width={56} height={32} className="nav__logo" />
+          <img src={encodeURI(logoUrl)} alt="" width={56} height={32} className="nav__logo" />
         </Link>
 
         <nav aria-label="Primary" className="nav__links">
@@ -112,7 +122,7 @@ export default function Nav() {
             ))}
           </ol>
         </nav>
-        <p className="menu__foot">Kerala, India — aaditajay@gmail.com</p>
+        <p className="menu__foot">{footNote}</p>
       </div>
     </header>
   );

@@ -1,27 +1,30 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Closing from "@/components/Closing";
+import RichLine from "@/components/RichLine";
 import { EventEntry } from "@/components/Entries";
-import { events, moreInitiatives } from "@/content/events";
+import { defaultPages } from "@/lib/cms/files-source";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export const metadata: Metadata = {
-  title: "Events & Initiatives",
-  description:
-    "Events, programmes and partnerships Aadit Ajay has coordinated or contributed to — including Elevate 2026, Amuse 2026, Beyond:80 and the Inside Series.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { pages } = await getSiteContent();
+  const p = pages?.events ?? defaultPages.events;
+  return { title: p.seoTitle, description: p.seoDescription };
+}
 
-export default function Events() {
+export default async function Events() {
+  const { events, moreInitiatives, pages } = await getSiteContent();
+  const p = pages?.events ?? defaultPages.events;
+  const ex = (p.extra ?? {}) as Record<string, unknown>;
+  const str = (k: string, fb = "") => (typeof ex[k] === "string" ? (ex[k] as string) : fb);
+
   return (
     <>
       <PageHeader
         tone="dark"
-        eyebrow="Events & initiatives"
-        title={
-          <>
-            People, places, and <em>things brought together.</em>
-          </>
-        }
-        lede="A journal of programmes, partnerships and gatherings — with my actual role in each, not just the organisation's."
+        eyebrow={p.eyebrow}
+        title={<RichLine text={p.title} />}
+        lede={p.lede}
       />
 
       <section className="showcase showcase--dark showcase--page" aria-label="Events">
@@ -41,9 +44,9 @@ export default function Events() {
 
       <section className="experiments experiments--paper" aria-labelledby="more-title">
         <div className="wrap">
-          <p className="label">Also on the record</p>
+          <p className="label">{str("moreEyebrow", "Also on the record")}</p>
           <h2 id="more-title" className="display-l">
-            More campus <em>programmes.</em>
+            <RichLine text={str("moreTitle", "More campus *programmes.*")} />
           </h2>
           <ul className="more-list">
             {moreInitiatives.map((m) => (
@@ -61,7 +64,7 @@ export default function Events() {
         </div>
       </section>
 
-      <Closing line={<>Planning something that needs <em>people in a room?</em></>} />
+      <Closing line={p.closingLine ? <RichLine text={p.closingLine} /> : undefined} />
     </>
   );
 }

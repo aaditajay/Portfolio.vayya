@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { organisations, roles, type Role } from "@/content/experience";
+import type { Organisation, Role } from "@/lib/cms/types";
 import { Pending, Stamp } from "./bits";
 
 function RoleDates({ role }: { role: Role }) {
@@ -22,12 +22,16 @@ function RoleDates({ role }: { role: Role }) {
  */
 export default function Dossier({
   headingLevel = 3,
-  defaultOpen = organisations[0]?.id ?? null,
+  organisations,
+  roles,
+  defaultOpen,
 }: {
   headingLevel?: 2 | 3;
+  organisations: Organisation[];
+  roles: Record<string, Role[]>;
   defaultOpen?: string | null;
 }) {
-  const [openId, setOpenId] = useState<string | null>(defaultOpen);
+  const [openId, setOpenId] = useState<string | null>(defaultOpen === undefined ? organisations[0]?.id ?? null : defaultOpen);
   const H = `h${headingLevel}` as "h2" | "h3";
 
   // Open the record named in the URL hash, e.g. /experience#mulearn-sbc
@@ -42,7 +46,7 @@ export default function Dossier({
     fromHash();
     window.addEventListener("hashchange", fromHash);
     return () => window.removeEventListener("hashchange", fromHash);
-  }, []);
+  }, [organisations]);
 
   const jumpTo = (id: string) => {
     setOpenId(id);
