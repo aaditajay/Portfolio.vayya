@@ -29,7 +29,7 @@ ok((await p.goto(BASE + "/does-not-exist")).status() === 404, "unknown route -> 
 
 // --- Metadata
 await p.goto(BASE + "/projects", { waitUntil: "networkidle2" });
-ok((await p.title()) === "Projects — Aadit Ajay", "page title template");
+ok((await p.title()) === "Projects · Aadit Ajay", "page title template");
 ok(!!(await p.$('meta[property="og:image"]')), "og:image present");
 
 // --- Home

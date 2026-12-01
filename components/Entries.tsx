@@ -1,6 +1,6 @@
 import Image from "next/image";
-import type { Project } from "@/content/projects";
-import type { Event } from "@/content/events";
+import type { Event, Project, UiCopy } from "@/lib/cms/types";
+import { defaultUiCopy } from "@/lib/cms/files-source";
 import { ArrowLink, Fact, Pending, Placeholder, altFor } from "./bits";
 import Reveal from "./Reveal";
 
@@ -11,11 +11,13 @@ export function ProjectEntry({
   index,
   compact = false,
   headingLevel = 2,
+  ui = defaultUiCopy,
 }: {
   project: Project;
   index: number;
   compact?: boolean;
   headingLevel?: 2 | 3;
+  ui?: UiCopy;
 }) {
   const H = `h${headingLevel}` as "h2" | "h3";
   const flip = index % 2 === 1;
@@ -24,7 +26,7 @@ export function ProjectEntry({
       <Reveal className="entry__media">
         {project.image ? (
           <div className="entry__frame">
-            <Image src={project.image} alt={altFor(project.image, `${project.name} — screenshot`)} fill sizes="(max-width: 900px) 100vw, 58vw" />
+            <Image src={project.image} alt={altFor(project.image, `${project.name} screenshot`)} fill sizes="(max-width: 900px) 100vw, 58vw" />
           </div>
         ) : (
           <Placeholder title={project.name} mark={project.number} kind="Screenshot" tone={tones[index % tones.length]} ratio="16 / 9" />
@@ -33,7 +35,7 @@ export function ProjectEntry({
 
       <Reveal className="entry__text" delay={120}>
         <p className="entry__num">
-          {project.number} <span>— {project.category}</span>
+          {project.number} <span>· {project.category}</span>
         </p>
         <H className="entry__title">{project.name}</H>
         <p className="entry__kicker">{project.kicker}</p>
@@ -42,17 +44,17 @@ export function ProjectEntry({
         {!compact && (
           <dl className="entry__facts">
             <div>
-              <dt>The problem</dt>
+              <dt>{ui.projectProblemLabel}</dt>
               <dd>{project.problem}</dd>
             </div>
             <div>
-              <dt>What it does</dt>
+              <dt>{ui.projectWhatLabel}</dt>
               <dd>{project.what}</dd>
             </div>
             <div>
-              <dt>My part</dt>
+              <dt>{ui.projectPartLabel}</dt>
               <dd>
-                <Fact value={project.contribution} missing="Contribution to confirm" />
+                <Fact value={project.contribution} missing={ui.projectContributionPending} />
               </dd>
             </div>
           </dl>
@@ -77,25 +79,25 @@ export function ProjectEntry({
           </ul>
         ) : (
           <p>
-            <Pending>Tech stack to confirm</Pending>
+            <Pending>{ui.projectStackPending}</Pending>
           </p>
         )}
 
         {!compact && (
           <div className="entry__links">
             {project.github ? (
-              <ArrowLink href={project.github}>GitHub</ArrowLink>
+              <ArrowLink href={project.github}>{ui.projectGithubLabel}</ArrowLink>
             ) : (
-              <span className="entry__pending">GitHub link — placeholder (to be added)</span>
+              <span className="entry__pending">{ui.projectGithubPending}</span>
             )}
             {project.live ? (
-              <ArrowLink href={project.live}>Live project</ArrowLink>
+              <ArrowLink href={project.live}>{ui.projectLiveLabel}</ArrowLink>
             ) : (
-              <span className="entry__pending">Live demo — placeholder (to be added)</span>
+              <span className="entry__pending">{ui.projectLivePending}</span>
             )}
             {project.pending && project.pending.length > 0 && (
               <p className="entry__pending">
-                <Pending>Pending</Pending> {project.pending.join(" · ")}
+                <Pending>{ui.projectPendingPrefix}</Pending> {project.pending.join(" · ")}
               </p>
             )}
           </div>
@@ -110,11 +112,13 @@ export function EventEntry({
   index,
   compact = false,
   headingLevel = 2,
+  ui = defaultUiCopy,
 }: {
   event: Event;
   index: number;
   compact?: boolean;
   headingLevel?: 2 | 3;
+  ui?: UiCopy;
 }) {
   const H = `h${headingLevel}` as "h2" | "h3";
   const flip = index % 2 === 1;
@@ -130,7 +134,7 @@ export function EventEntry({
       <Reveal className="entry__media">
         {event.image ? (
           <div className="entry__frame">
-            <Image src={event.image} alt={altFor(event.image, `${event.title} — photograph`)} fill sizes="(max-width: 900px) 100vw, 58vw" />
+            <Image src={event.image} alt={altFor(event.image, `${event.title} photograph`)} fill sizes="(max-width: 900px) 100vw, 58vw" />
           </div>
         ) : (
           <Placeholder title={event.title} mark={initials} kind="Photograph" tone={tones[(index + 1) % tones.length]} ratio="16 / 9" />
@@ -148,20 +152,20 @@ export function EventEntry({
 
         <dl className="entry__meta">
           <div>
-            <dt>Date</dt>
+            <dt>{ui.eventDateLabel}</dt>
             <dd>
               <Fact value={event.date} />
             </dd>
           </div>
           <div>
-            <dt>My role</dt>
+            <dt>{ui.eventRoleLabel}</dt>
             <dd>
-              <Fact value={event.role} missing="Role to confirm" />
+              <Fact value={event.role} missing={ui.eventRolePending} />
             </dd>
           </div>
           {!compact && (
             <div className="entry__meta-wide">
-              <dt>Location</dt>
+              <dt>{ui.eventLocationLabel}</dt>
               <dd>
                 <Fact value={event.location} />
               </dd>
@@ -174,9 +178,9 @@ export function EventEntry({
         {!compact && (
           <dl className="entry__facts">
             <div>
-              <dt>What I did</dt>
+              <dt>{ui.eventContributionLabel}</dt>
               <dd>
-                <Fact value={event.contribution} missing="Contribution to confirm" />
+                <Fact value={event.contribution} missing={ui.eventContributionPending} />
               </dd>
             </div>
           </dl>

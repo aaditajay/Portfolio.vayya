@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import TestimonialSlots from "@/components/TestimonialSlots";
-import Closing from "@/components/Closing";
 import RichLine from "@/components/RichLine";
 import { defaultPages } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
@@ -19,7 +18,7 @@ export default async function Testimonials() {
   const emptyLede =
     typeof ex.emptyLede === "string"
       ? ex.emptyLede
-      : "This page is waiting on real words from real people. Nothing here is written by me on anyone's behalf.";
+      : "What working together actually looked like, told by the people who experienced it. Real quotes are being gathered and added here directly once confirmed.";
 
   return (
     <>
@@ -33,7 +32,6 @@ export default async function Testimonials() {
           <TestimonialSlots />
         </div>
       </section>
-      <Closing line={p.closingLine ? <RichLine text={p.closingLine} /> : undefined} />
     </>
   );
 }

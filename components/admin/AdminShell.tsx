@@ -119,14 +119,37 @@ export default function AdminShell({
             <StatusPill tone={unpublished ? "warn" : "sage"}>
               {liveVersion ? `v${liveVersion}` : "No release"} · {unpublished ? "Drafts pending" : "Synced"}
             </StatusPill>
-            <StatusPill tone="muted">Source: {cmsSource}</StatusPill>
+            <StatusPill tone={cmsSource === "supabase" ? "muted" : "warn"}>Source: {cmsSource}</StatusPill>
             <a className="adm-link" href="/" target="_blank" rel="noopener noreferrer">
               View live ↗
             </a>
           </div>
         </div>
 
-        <main className="adm-content">{children}</main>
+        <main className="adm-content">
+          {cmsSource === "files" && (
+            <div
+              className="adm-card"
+              role="status"
+              style={{
+                marginBottom: "1rem",
+                padding: "0.8rem 1rem",
+                borderColor: "rgba(224, 154, 108, 0.5)",
+              }}
+            >
+              <p style={{ fontSize: "0.86rem", margin: 0 }}>
+                <strong>Heads up:</strong> <code>CMS_SOURCE=files</code> is active in your server environment, so the
+                public site is reading local code files instead of your published Supabase releases. Set{" "}
+                <code>CMS_SOURCE=supabase</code> and restart the server to see published edits live, or use{" "}
+                <Link href="/admin/publishing" className="adm-link">
+                  Draft Preview
+                </Link>
+                .
+              </p>
+            </div>
+          )}
+          {children}
+        </main>
       </div>
     </div>
   );

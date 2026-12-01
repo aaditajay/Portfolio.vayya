@@ -13,11 +13,14 @@ export type Testimonial = {
   photo?: string;
 };
 
-export const testimonials: Testimonial[] = [
+export const testimonials: Testimonial[] = [];
+
+/** Preserved hidden drafts until verified quotes & portraits are added. */
+export const hiddenTestimonialDrafts: Testimonial[] = [
   {
     quote:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua, ut enim ad minim veniam.",
-    name: "Sachin Raj",
+    name: "Sachin Raj M",
     designation: "Program Manager",
     organisation: "µLearn Foundation",
     context: "µLearn Foundation",

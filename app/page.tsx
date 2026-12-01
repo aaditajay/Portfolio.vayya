@@ -1,24 +1,26 @@
 import Image from "next/image";
-import Closing from "@/components/Closing";
 import ProjectsArc from "@/components/ProjectsArc";
 import ExperienceList from "@/components/ExperienceList";
 import EventsCarousel from "@/components/EventsCarousel";
 import RichLine from "@/components/RichLine";
 import { ArrowLink } from "@/components/bits";
 import TestimonialCarousel from "@/components/TestimonialCarousel";
-import { defaultHomeSections } from "@/lib/cms/files-source";
+import { defaultHomeSections, defaultUiCopy } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
 
 export default async function Home() {
   const { site, events, projects, placeholder, testimonials, homeSections } = await getSiteContent();
-  const sections = (homeSections?.length ? homeSections : defaultHomeSections).filter((s) => s.isVisible);
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
+  const sections = (homeSections?.length ? homeSections : defaultHomeSections).filter(
+    (s) => s.isVisible && s.key !== "closing",
+  );
   const wordmark = site.heroWordmark || "AADIT.";
   const wordBase = wordmark.endsWith(".") ? wordmark.slice(0, -1) : wordmark;
   const wordDot = wordmark.endsWith(".");
 
   return (
     <>
-      {/* 1 — Cinematic landing */}
+      {/* 1. Cinematic landing */}
       <section id="hero" className="hero" aria-labelledby="hero-title">
         <Image
           src={site.heroImage || "/images/landing.webp"}
@@ -32,7 +34,7 @@ export default async function Home() {
         <div className="grain" aria-hidden="true" />
 
         <h1 id="hero-title" className="sr-only">
-          {site.name} — {site.roles.join(", ")}
+          {site.name} ({site.roles.join(", ")})
         </h1>
 
         <ul className="hero__roles" aria-hidden="true">
@@ -54,9 +56,9 @@ export default async function Home() {
               className="hero__btn"
               {...(site.resumeUrl
                 ? { target: "_blank", rel: "noopener noreferrer" }
-                : { "aria-disabled": true, title: "Resume link coming soon" })}
+                : { "aria-disabled": true, title: ui.heroResumePendingTitle })}
             >
-              Resume<span aria-hidden="true">↗</span>
+              {ui.heroResumeLabel}<span aria-hidden="true">↗</span>
             </a>
             <span className="hero__wordmark" aria-hidden="true">
               {wordBase}
@@ -128,7 +130,7 @@ export default async function Home() {
                     {sec.ctaLabel && sec.ctaHref && <ArrowLink href={sec.ctaHref}>{sec.ctaLabel}</ArrowLink>}
                   </div>
                 </div>
-                <ProjectsArc projects={list} placeholder={placeholder} />
+                <ProjectsArc projects={list} placeholder={placeholder} ui={ui} />
               </section>
             );
           }
@@ -148,7 +150,7 @@ export default async function Home() {
                     {sec.ctaLabel && sec.ctaHref && <ArrowLink href={sec.ctaHref}>{sec.ctaLabel}</ArrowLink>}
                   </div>
                 </div>
-                <EventsCarousel events={list} placeholder={placeholder} />
+                <EventsCarousel events={list} placeholder={placeholder} ui={ui} />
               </section>
             );
           }
@@ -174,16 +176,6 @@ export default async function Home() {
               </section>
             );
           }
-
-          case "closing":
-            return (
-              <Closing
-                key="closing"
-                eyebrow={sec.eyebrow || undefined}
-                line={sec.title ? <RichLine text={sec.title} /> : undefined}
-                ask={sec.subtitle || undefined}
-              />
-            );
 
           default:
             return null;

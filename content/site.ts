@@ -7,10 +7,10 @@ export const site = {
   url: "https://aaditajay.vercel.app",
   email: "aaditajay@gmail.com",
   location: "Kollam, Kerala, India",
-  roles: ["Project Manager", "Product Builder", "Strategist"],
+  roles: ["Project Manager", "Strategist", "Product Builder"],
   tagline: "Somewhere between technology, people, and getting things done.",
   description:
-    "Aadit Ajay — final-year Computer Science student, project manager, product builder and strategist. A personal archive of roles, projects, events and initiatives.",
+    "Aadit Ajay, Computer Science student, project manager, strategist and product builder. Roles, software products, events and initiatives.",
   /** Put the PDF in /public (e.g. /resume.pdf) and set the path here. */
   resumeUrl: "/Aadit Ajay Resume Pink.pdf" as string | null,
   portraitUrl: "/images/Pfp.webp",
@@ -40,13 +40,13 @@ export const nav = [
 export const education = [
   {
     institution: "Sree Buddha College of Engineering, Alappuzha",
-    degree: "B.Tech — Computer Science & Engineering",
+    degree: "B.Tech · Computer Science & Engineering",
     detail: "APJ Abdul Kalam Technological University",
     years: "2023 – 2027",
   },
   {
     institution: "Sree Buddha Central School, Karunagappally",
-    degree: "Higher Secondary — Computer Science stream (CBSE)",
+    degree: "Higher Secondary · Computer Science stream (CBSE)",
     detail: "95 in Computer Science · School Leader",
     years: "2021 – 2023",
   },

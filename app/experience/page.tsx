@@ -3,7 +3,7 @@ import Reveal from "@/components/Reveal";
 import Dossier from "@/components/Dossier";
 import RichLine from "@/components/RichLine";
 import { ArrowLink, Pending } from "@/components/bits";
-import { defaultPages } from "@/lib/cms/files-source";
+import { defaultPages, defaultUiCopy } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -14,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Experience() {
   const { outcomes, site, organisations, roles, pages } = await getSiteContent();
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
   const p = pages?.experience ?? defaultPages.experience;
   const ex = (p.extra ?? {}) as Record<string, unknown>;
   const str = (k: string, fb = "") => (typeof ex[k] === "string" ? (ex[k] as string) : fb);
@@ -22,30 +23,28 @@ export default async function Experience() {
     <div className="paper paper--page">
       <div className="grain grain--paper" aria-hidden="true" />
 
-      {/* 1 — Cover */}
+      {/* Cover */}
       <header className="dossier-cover dossier-cover--page wrap">
         <div className="dossier-cover__top">
           <span>{p.eyebrow}</span>
-          <span>{str("fileRef", "File AA/2026 — Updated Nov 2026")}</span>
         </div>
         <Reveal>
           <h1 className="dossier-cover__title dossier-cover__title--xl">
             <RichLine text={p.title} />
-            <span>{str("subtitle", "A record of work, people & initiatives")}</span>
+            <span>{str("subtitle", "Different organisations. Different responsibilities.")}</span>
           </h1>
         </Reveal>
         <div className="dossier-cover__grid">
           <p className="dossier-cover__lede">{p.lede}</p>
-          <p className="handnote">{str("handnote", "roles overlap — they're grouped by organisation, each with its own dates")}</p>
         </div>
       </header>
 
-      {/* 2 + 3 — Index and records */}
+      {/* Index and records */}
       <section className="wrap" aria-label="Organisation records">
-        <Dossier headingLevel={2} organisations={organisations} roles={roles} />
+        <Dossier headingLevel={2} organisations={organisations} roles={roles} ui={ui} />
       </section>
 
-      {/* 4 — Selected outcomes */}
+      {/* Selected outcomes */}
       <section className="wrap outcomes" aria-labelledby="outcomes-title">
         <p className="label">{str("outcomesEyebrow", "Appendix A")}</p>
         <h2 id="outcomes-title" className="display-m">
@@ -63,7 +62,7 @@ export default async function Experience() {
         <ArrowLink href="/events">{str("outcomesLinkLabel", "Event records")}</ArrowLink>
       </section>
 
-      {/* 5 + 6 — Closing note & resume */}
+      {/* Closing note & resume */}
       <section className="wrap dossier-end" aria-labelledby="end-title">
         <p className="label">{str("endEyebrow", "End of file")}</p>
         <h2 id="end-title" className="dossier-end__title">
@@ -76,7 +75,7 @@ export default async function Experience() {
             </a>
           ) : (
             <p>
-              <Pending>Resume PDF</Pending> &nbsp;{str("resumePendingNote", "Being finalised — ask me for it in the meantime.")}
+              <Pending>Resume PDF</Pending> &nbsp;{str("resumePendingNote", "Being finalised, ask me for it in the meantime.")}
             </p>
           )}
           <ArrowLink href="/contact">{str("contactLinkLabel", "Get in touch")}</ArrowLink>

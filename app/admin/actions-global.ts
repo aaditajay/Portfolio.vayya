@@ -281,3 +281,15 @@ export async function saveSocialLinkAction(input: {
   revalidatePath("/admin", "layout");
   return { ok: true, message: `Added "${label}".`, data };
 }
+
+export async function saveUiCopyAction(id: string, uiCopy: Record<string, unknown>): Promise<CrudResult> {
+  const { sb } = await requireAdmin();
+  const clean: Record<string, string> = {};
+  for (const [k, v] of Object.entries(uiCopy ?? {})) {
+    if (typeof k === "string" && k.trim()) clean[k] = String(v ?? "").trim().slice(0, 300);
+  }
+  const { error } = await sb.from("site_settings").update({ ui_copy: clean }).eq("id", id);
+  if (error) return { ok: false, message: `Save failed: ${error.message}` };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: "Saved all UI labels & micro-copy to drafts." };
+}

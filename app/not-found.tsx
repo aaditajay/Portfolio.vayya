@@ -1,12 +1,16 @@
 import { ArrowLink } from "@/components/bits";
+import { defaultUiCopy } from "@/lib/cms/files-source";
+import { getSiteContent } from "@/lib/cms/get-content";
 
-export default function NotFound() {
+export default async function NotFound() {
+  const { site } = await getSiteContent();
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
   return (
     <section className="page-header page-header--paper notfound">
       <div className="wrap">
-        <p className="label">REC-404 — Missing record</p>
-        <h1 className="page-header__title">This page isn&rsquo;t in the archive.</h1>
-        <ArrowLink href="/">Back to the beginning</ArrowLink>
+        <p className="label">{ui.notFoundEyebrow}</p>
+        <h1 className="page-header__title">{ui.notFoundTitle}</h1>
+        <ArrowLink href="/">{ui.notFoundCta}</ArrowLink>
       </div>
     </section>
   );

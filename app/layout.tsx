@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, IBM_Plex_Mono, Caveat } from "next/font/google";
+import { Outfit, IBM_Plex_Mono } from "next/font/google";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import SmoothScroll from "@/components/SmoothScroll";
@@ -10,15 +10,16 @@ import "@/styles/globals.css";
 
 const display = Outfit({ subsets: ["latin"], weight: ["300", "400", "500", "700", "800", "900"], variable: "--f-display" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--f-mono" });
-const hand = Caveat({ subsets: ["latin"], weight: ["500"], variable: "--f-hand" });
+
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getSiteContent();
   return {
     metadataBase: new URL(site.url),
     title: {
-      default: site.seoTitle || "Aadit Ajay — Project manager by mindset, builder by nature",
-      template: site.seoTitleTemplate || `%s — ${site.name}`,
+      default: site.seoTitle || "Aadit Ajay · Project manager by mindset, builder by nature",
+      template: site.seoTitleTemplate || `%s · ${site.name}`,
     },
     description: site.description,
     authors: [{ name: site.name, url: site.url }],
@@ -39,7 +40,7 @@ export const viewport: Viewport = { themeColor: "#1d2a21" };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const [{ nav, site }, draftActive] = await Promise.all([getSiteContent(), isDraftPreviewActive()]);
   return (
-    <html lang="en" className={`${display.variable} ${mono.variable} ${hand.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         {/* Enables scroll-reveal styles only when JS runs, so nothing stays hidden without it. */}
         {/* Fade-in effects are only enabled once React is actually running. If the
@@ -59,7 +60,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             nav={nav}
             logoUrl={site.logoUrl}
             brandName={site.name}
-            footNote={`${site.location.replace(/, India$/, "")} — ${site.email}`}
+            footNote={site.uiCopy?.navFootNote || `${site.location.replace(/, India$/, "")} · ${site.email}`}
+            menuLabel={site.uiCopy?.navMenuLabel}
+            closeLabel={site.uiCopy?.navCloseLabel}
+            skipLabel={site.uiCopy?.skipToContent}
           />
         </SiteChrome>
         <main id="main" tabIndex={-1}>

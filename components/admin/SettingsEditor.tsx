@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { savePageCopyAction, saveSiteSettingsAction } from "@/app/admin/actions-global";
+import { savePageCopyAction, saveSiteSettingsAction, saveUiCopyAction } from "@/app/admin/actions-global";
+import { defaultUiCopy } from "@/lib/cms/files-source";
+import type { UiCopy } from "@/lib/cms/types";
 import type { PageCopyRow } from "./AboutEditor";
 import { ImageField, Toast, useUnsavedGuard, type ToastState } from "./EditorPrimitives";
 
@@ -24,9 +26,92 @@ export type GlobalSiteRow = {
   closing_eyebrow: string;
   closing_line: string;
   closing_ask: string;
+  ui_copy?: Partial<UiCopy> | null;
 };
 
-type Tab = "identity" | "pages";
+type Tab = "identity" | "pages" | "ui";
+
+const UI_COPY_GROUPS: { title: string; fields: { key: keyof UiCopy; label: string; hint?: string }[] }[] = [
+  {
+    title: "Navigation & Home Hero",
+    fields: [
+      { key: "navMenuLabel", label: "Mobile Menu Button Label" },
+      { key: "navCloseLabel", label: "Mobile Menu Close Label" },
+      { key: "skipToContent", label: "Skip-to-Content Accessibility Label" },
+      { key: "navFootNote", label: "Mobile Menu Footnote (blank = Location · Email)" },
+      { key: "heroResumeLabel", label: "Hero Resume Button Label" },
+      { key: "heroResumePendingTitle", label: "Hero Resume Disabled Tooltip" },
+    ],
+  },
+  {
+    title: "Experience & Dossier",
+    fields: [
+      { key: "dossierColNo", label: "Dossier Column: No." },
+      { key: "dossierColOrg", label: "Dossier Column: Organisation" },
+      { key: "dossierColCategory", label: "Dossier Column: Category" },
+      { key: "dossierColRoles", label: "Dossier Column: Roles" },
+      { key: "dossierColSince", label: "Dossier Column: Since" },
+      { key: "dossierColStatus", label: "Dossier Column: Status" },
+      { key: "dossierRoleSingular", label: "Role Count Singular (e.g. role)" },
+      { key: "dossierRolePlural", label: "Role Count Plural (e.g. roles)" },
+      { key: "dossierFileSummary", label: "Dossier Label: File summary" },
+      { key: "dossierInvolvement", label: "Dossier Label: Involvement" },
+      { key: "dossierPositionsHeld", label: "Dossier Label: Positions held" },
+      { key: "dossierInitiatives", label: "Dossier Label: Initiatives on file" },
+      { key: "dossierStartDate", label: "Missing Start Date Label" },
+      { key: "dossierEndDate", label: "Missing End Date Label" },
+      { key: "xpPresent", label: "Ongoing Date Word (Present)" },
+      { key: "xpCurrent", label: "Home Experience Badge (Current)" },
+      { key: "xpPast", label: "Home Experience Badge (Past)" },
+      { key: "xpTbd", label: "Unknown Date Fallback (TBD)" },
+      { key: "statusCurrent", label: "Status Stamp: current" },
+      { key: "statusArchived", label: "Status Stamp: archived" },
+      { key: "statusOngoing", label: "Status Stamp: ongoing" },
+    ],
+  },
+  {
+    title: "Projects",
+    fields: [
+      { key: "projectProblemLabel", label: "Project Label: The problem" },
+      { key: "projectWhatLabel", label: "Project Label: What it does" },
+      { key: "projectPartLabel", label: "Project Label: My part" },
+      { key: "projectGithubLabel", label: "GitHub Link Label" },
+      { key: "projectGithubPending", label: "Missing GitHub Notice" },
+      { key: "projectLiveLabel", label: "Live Link Label" },
+      { key: "projectLivePending", label: "Missing Live Demo Notice" },
+      { key: "projectContributionPending", label: "Missing Contribution Fallback" },
+      { key: "projectStackPending", label: "Missing Tech Stack Fallback" },
+      { key: "projectPendingPrefix", label: "Pending Tags Prefix" },
+      { key: "projectConceptsLabel", label: "Concepts Nav & Section Label" },
+      { key: "projectModalCta", label: "Homepage Arc Modal Button" },
+    ],
+  },
+  {
+    title: "Events",
+    fields: [
+      { key: "eventDateLabel", label: "Event Label: Date" },
+      { key: "eventRoleLabel", label: "Event Label: My role" },
+      { key: "eventLocationLabel", label: "Event Label: Location" },
+      { key: "eventContributionLabel", label: "Event Label: What I did" },
+      { key: "eventRolePending", label: "Missing Event Role Fallback" },
+      { key: "eventContributionPending", label: "Missing Event Contribution Fallback" },
+      { key: "eventModalCta", label: "Homepage Carousel Modal Button" },
+    ],
+  },
+  {
+    title: "Testimonials, Contact & 404 Page",
+    fields: [
+      { key: "testimonialEmptySlot", label: "Empty Testimonial Card Text" },
+      { key: "testimonialAwaitingPrefix", label: "Empty Testimonial Awaiting Prefix" },
+      { key: "contactBasedInPrefix", label: "Contact Location Prefix (Based in)" },
+      { key: "contactCopyLabel", label: "Copy Email Button Label" },
+      { key: "contactCopiedLabel", label: "Copy Email Copied State Label" },
+      { key: "notFoundEyebrow", label: "404 Eyebrow" },
+      { key: "notFoundTitle", label: "404 Headline" },
+      { key: "notFoundCta", label: "404 Back Link Text" },
+    ],
+  },
+];
 
 export default function SettingsEditor({
   initialSite,
@@ -39,6 +124,9 @@ export default function SettingsEditor({
   const [site, setSite] = useState(initialSite);
   const [siteDirty, setSiteDirty] = useState(false);
 
+  const [uiCopy, setUiCopy] = useState<UiCopy>({ ...defaultUiCopy, ...(initialSite.ui_copy ?? {}) });
+  const [uiDirty, setUiDirty] = useState(false);
+
   const [pages, setPages] = useState<PageCopyRow[]>(initialPages);
   const [selSlug, setSelSlug] = useState(initialPages[0]?.page_slug ?? "experience");
   const currentPage = pages.find((p) => p.page_slug === selSlug) ?? pages[0] ?? null;
@@ -48,7 +136,7 @@ export default function SettingsEditor({
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<ToastState>(null);
 
-  useUnsavedGuard(siteDirty || pageDirty);
+  useUnsavedGuard(siteDirty || pageDirty || uiDirty);
 
   const handleSaveSite = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,6 +171,15 @@ export default function SettingsEditor({
     }
   };
 
+  const handleSaveUiCopy = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    const res = await saveUiCopyAction(site.id, uiCopy);
+    setBusy(false);
+    setToast({ ok: res.ok, message: res.message });
+    if (res.ok) setUiDirty(false);
+  };
+
   const setExtra = (key: string, val: string) => {
     if (!pageDraft) return;
     setPageDraft({
@@ -113,14 +210,23 @@ export default function SettingsEditor({
         >
           Page Headers & Copy ({pages.length})
         </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={tab === "ui"}
+          className={`adm-tab ${tab === "ui" ? "is-active" : ""}`}
+          onClick={() => setTab("ui")}
+        >
+          All UI Labels & Micro-Copy
+        </button>
       </div>
 
-      {tab === "identity" ? (
+      {tab === "identity" && (
         <form className="adm-detail" onSubmit={handleSaveSite}>
           <div className="adm-detail__bar">
             <div>
               <p className="adm-eyebrow">Global configuration</p>
-              <h2 style={{ fontSize: "1.2rem" }}>{site.name} — Site Identity{siteDirty ? " •" : ""}</h2>
+              <h2 style={{ fontSize: "1.2rem" }}>{site.name} · Site Identity{siteDirty ? " •" : ""}</h2>
             </div>
             <button type="submit" className="adm-btn adm-btn--accent" disabled={busy}>
               {busy ? "Saving…" : "Save settings"}
@@ -222,7 +328,9 @@ export default function SettingsEditor({
             </label>
           </div>
         </form>
-      ) : (
+      )}
+
+      {tab === "pages" && (
         <div className="adm-stack">
           <div className="adm-row" style={{ gap: "0.45rem" }}>
             {pages.map((p) => (
@@ -278,15 +386,13 @@ export default function SettingsEditor({
 
                 <label className="adm-field adm-span-2">
                   <span className="adm-field__label">Lede / Intro Paragraph</span>
-                  <textarea rows={2} value={pageDraft.lede} onChange={(e) => { setPageDraft({ ...pageDraft, lede: e.target.value }); setPageDirty(true); }} />
+                  <textarea rows={3} value={pageDraft.lede} onChange={(e) => { setPageDraft({ ...pageDraft, lede: e.target.value }); setPageDirty(true); }} />
                 </label>
 
-                {pageDraft.page_slug !== "experience" && pageDraft.page_slug !== "contact" && (
-                  <label className="adm-field adm-span-2">
-                    <span className="adm-field__label">Closing Section Headline</span>
-                    <input value={pageDraft.closing_line ?? ""} onChange={(e) => { setPageDraft({ ...pageDraft, closing_line: e.target.value }); setPageDirty(true); }} />
-                  </label>
-                )}
+                <label className="adm-field adm-span-2">
+                  <span className="adm-field__label">Footer Closing Override (blank = use Global Default)</span>
+                  <input value={pageDraft.closing_line ?? ""} onChange={(e) => { setPageDraft({ ...pageDraft, closing_line: e.target.value }); setPageDirty(true); }} />
+                </label>
 
                 {Object.entries(pageDraft.extra ?? {}).map(([k, v]) =>
                   typeof v === "string" ? (
@@ -300,6 +406,46 @@ export default function SettingsEditor({
             </form>
           )}
         </div>
+      )}
+
+      {tab === "ui" && (
+        <form className="adm-stack" style={{ gap: "1.25rem" }} onSubmit={handleSaveUiCopy}>
+          <div className="adm-card" style={{ gap: "0.75rem" }}>
+            <div className="adm-detail__bar">
+              <div>
+                <p className="adm-eyebrow">100% Text Control</p>
+                <h2 style={{ fontSize: "1.2rem" }}>All UI Labels & Micro-Copy{uiDirty ? " •" : ""}</h2>
+              </div>
+              <button type="submit" className="adm-btn adm-btn--accent" disabled={busy}>
+                {busy ? "Saving…" : "Save all UI labels"}
+              </button>
+            </div>
+            <p className="adm-muted" style={{ fontSize: "0.9rem" }}>
+              Every column header, status pill, button label, fallback notice, and field label across your portfolio can
+              be customized here.
+            </p>
+          </div>
+
+          {UI_COPY_GROUPS.map((grp) => (
+            <section key={grp.title} className="adm-card" style={{ gap: "1rem" }}>
+              <h3 style={{ fontSize: "1.05rem" }}>{grp.title}</h3>
+              <div className="adm-form-grid">
+                {grp.fields.map((f) => (
+                  <label key={f.key} className="adm-field">
+                    <span className="adm-field__label">{f.label}</span>
+                    <input
+                      value={uiCopy[f.key] ?? ""}
+                      onChange={(e) => {
+                        setUiCopy({ ...uiCopy, [f.key]: e.target.value });
+                        setUiDirty(true);
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            </section>
+          ))}
+        </form>
       )}
 
       <Toast state={toast} onDismiss={() => setToast(null)} />

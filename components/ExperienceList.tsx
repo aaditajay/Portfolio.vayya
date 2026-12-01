@@ -1,4 +1,5 @@
 import type { Role } from "@/lib/cms/types";
+import { defaultUiCopy } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -14,6 +15,7 @@ type Row = Role & { org: string };
 /** Designation-first list of every role in the CMS-curated order. */
 export default async function ExperienceList({ limit }: { limit?: number | null }) {
   const { organisations, roles, site } = await getSiteContent();
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
   const order = site.roleOrder ?? [];
   const rows: Row[] = organisations.flatMap((o) => (roles[o.id] ?? []).map((r) => ({ ...r, org: o.name })));
   rows.sort((a, b) => {
@@ -42,9 +44,9 @@ export default async function ExperienceList({ limit }: { limit?: number | null 
             </p>
           </div>
           <p className="xp__dates">
-            {r.start ?? "—"} – {r.end ?? (r.status === "current" ? "Present" : "—")}
+            {r.start ?? ui.xpTbd} – {r.end ?? (r.status === "current" ? ui.xpPresent : ui.xpTbd)}
           </p>
-          <span className="xp__status">{r.status === "current" ? "Current" : "Past"}</span>
+          <span className="xp__status">{r.status === "current" ? ui.xpCurrent : ui.xpPast}</span>
         </li>
       ))}
     </ol>

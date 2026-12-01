@@ -338,6 +338,23 @@ export async function saveEventAction(input: EventInput): Promise<CrudResult> {
   return { ok: true, message: `Created event "${title}".`, data };
 }
 
+export async function renameEventGroupAction(oldName: string, newName: string): Promise<CrudResult> {
+  const { sb } = await requireAdmin();
+  const prev = str(oldName, 120);
+  const next = str(newName, 120);
+  if (!prev || !next) return { ok: false, message: "Both current and new group heading names are required." };
+  if (prev === next) return { ok: true, message: "Group heading unchanged." };
+
+  const { data, error } = await sb
+    .from("events")
+    .update({ group_label: next })
+    .eq("group_label", prev)
+    .select("*");
+  if (error) return { ok: false, message: `Rename failed: ${error.message}` };
+  revalidatePath("/admin", "layout");
+  return { ok: true, message: `Renamed "${prev}" to "${next}" (${data?.length ?? 0} event(s) updated).`, data };
+}
+
 export async function saveInitiativeAction(input: {
   id?: string;
   updated_at?: string;

@@ -1,10 +1,12 @@
 import Image from "next/image";
+import { defaultUiCopy } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
 import Reveal from "./Reveal";
 
 /** Real testimonials when they exist; otherwise clearly marked empty slots. */
 export default async function TestimonialSlots({ limit }: { limit?: number }) {
-  const { testimonials, testimonialSlots, placeholder: PLACEHOLDER } = await getSiteContent();
+  const { testimonials, testimonialSlots, placeholder: PLACEHOLDER, site } = await getSiteContent();
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
   if (testimonials.length > 0) {
     return (
       <div className="quotes">
@@ -34,7 +36,7 @@ export default async function TestimonialSlots({ limit }: { limit?: number }) {
           <span className="quote__mark" aria-hidden="true">
             &ldquo;
           </span>
-          <p className="quote__placeholder">Space reserved for a testimonial.</p>
+          <p className="quote__placeholder">{ui.testimonialEmptySlot}</p>
           <div className="quote__person">
             <Image
               className="quote__avatar"
@@ -44,7 +46,7 @@ export default async function TestimonialSlots({ limit }: { limit?: number }) {
               height={56}
             />
             <p className="quote__who">
-              <span className="pending">Awaiting</span> {slot}
+              <span className="pending">{ui.testimonialAwaitingPrefix}</span> {slot}
             </p>
           </div>
         </Reveal>

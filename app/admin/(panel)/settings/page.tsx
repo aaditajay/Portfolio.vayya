@@ -13,7 +13,7 @@ export default async function AdminSettingsPage() {
     sb
       .from("site_settings")
       .select(
-        "id, name, url, email, location, tagline, description, portrait_url, portrait_alt, placeholder_url, logo_url, resume_url, footer_copyright, seo_title, seo_title_template, closing_eyebrow, closing_line, closing_ask",
+        "id, name, url, email, location, tagline, description, portrait_url, portrait_alt, placeholder_url, logo_url, resume_url, footer_copyright, seo_title, seo_title_template, closing_eyebrow, closing_line, closing_ask, ui_copy",
       )
       .limit(1)
       .single(),

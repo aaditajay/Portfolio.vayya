@@ -378,14 +378,15 @@ function createCarousel(
     Math.max(120, Math.min(options.panelHeight, Math.round(H * 0.52)));
   let PANEL_H = panelHFor();
   const GAP = options.gap;
-  const EASE = reduced ? 0.28 : 0.09;
-  const SNAP_EASE = reduced ? 0.22 : 0.05;
+  const isCoarse = window.matchMedia("(pointer: coarse)").matches || W < 768;
+  const EASE = reduced ? 0.28 : 0.11;
+  const SNAP_EASE = reduced ? 0.22 : 0.085;
   const WHEEL = 1.4;
   const DRAG = 1.6;
-  const TOUCH_DRAG = 1;
-  const TOUCH_EASE = 0.22;
-  const FRICTION = 0.865;
-  const SNAP_IDLE_MS = 120;
+  const TOUCH_DRAG = 1.25;
+  const TOUCH_EASE = 0.28;
+  const FRICTION = 0.92;
+  const SNAP_IDLE_MS = 140;
   const SHRINK_MAX = 60;
   const SHRINK_ATTACK = 0.25;
   const SHRINK_DECAY = 0.06;
@@ -397,7 +398,7 @@ function createCarousel(
     return null;
   }
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const dpr = Math.min(window.devicePixelRatio || 1, isCoarse ? 1.25 : 1.5);
   renderer.setPixelRatio(dpr);
   renderer.setSize(W, H);
   renderer.setClearColor(hexToNumber(options.background), 1);
@@ -602,7 +603,7 @@ function createCarousel(
     uRimLineWidth: { value: LENS.rimLineWidth },
     uVignette: { value: LENS.vignette },
     uVignetteSize: { value: LENS.vignetteSize },
-    uSamples: { value: LENS.samples },
+    uSamples: { value: isCoarse ? 8 : LENS.samples },
   };
   const lensMat = new THREE.ShaderMaterial({
     uniforms: lensUniforms as unknown as THREE.ShaderMaterial["uniforms"],
@@ -888,11 +889,41 @@ function createCarousel(
     target += delta * WHEEL;
     lastInput = performance.now();
     snapped = false;
+    startLoop();
   }
 
   let dragStartX = 0;
   let dragStartY = 0;
   let dragAxis: "none" | "x" | "y" = "none";
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchAxis: "none" | "x" | "y" = "none";
+
+  function onTouchStart(e: TouchEvent) {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchAxis = "none";
+    startLoop();
+  }
+
+  function onTouchMove(e: TouchEvent) {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    const dx = Math.abs(t.clientX - touchStartX);
+    const dy = Math.abs(t.clientY - touchStartY);
+    if (touchAxis === "none" && (dx > 5 || dy > 5)) {
+      touchAxis = dx >= dy ? "x" : "y";
+    }
+    if (touchAxis === "x" && e.cancelable) {
+      e.preventDefault();
+    }
+  }
+
+  function onTouchEnd() {
+    touchAxis = "none";
+  }
 
   function onPointerDown(e: PointerEvent) {
     suppressClick = false;
@@ -925,6 +956,7 @@ function createCarousel(
     userInteracted = true;
     snapped = false;
     lastInput = dragMoveT;
+    startLoop();
   }
 
   function onPointerMove(e: PointerEvent) {
@@ -933,13 +965,13 @@ function createCarousel(
       if (dragAxis === "none") {
         const totalDx = Math.abs(p.x - dragStartX);
         const totalDy = Math.abs(p.y - dragStartY);
-        if (totalDy > 6 && totalDy > totalDx) {
+        if (totalDy > 5 && totalDy > totalDx) {
           dragAxis = "y";
           dragging = false;
           dragPointerId = null;
           return;
         }
-        if (totalDx > 6) {
+        if (totalDx > 5) {
           dragAxis = "x";
         }
       }
@@ -949,7 +981,7 @@ function createCarousel(
         dragLastX = p.x;
         dragDist += Math.abs(dx);
         target -= dx * sens;
-        dragVel = dragVel * 0.6 + -dx * sens * 0.4;
+        dragVel = dragVel * 0.55 + -dx * sens * 0.45;
         dragMoveT = performance.now();
         lastInput = dragMoveT;
         snapped = false;
@@ -1251,9 +1283,14 @@ function createCarousel(
     target = centerForIndex(nearestIndex(scroll) + direction);
     snapped = true;
     lastInput = performance.now();
+    startLoop();
   }
 
   el.addEventListener("wheel", onWheel, { passive: false });
+  el.addEventListener("touchstart", onTouchStart, { passive: true });
+  el.addEventListener("touchmove", onTouchMove, { passive: false });
+  el.addEventListener("touchend", onTouchEnd, { passive: true });
+  el.addEventListener("touchcancel", onTouchEnd, { passive: true });
   el.addEventListener("pointerdown", onPointerDown);
   el.addEventListener("pointermove", onPointerMove);
   el.addEventListener("pointerup", onPointerUp);
@@ -1265,21 +1302,27 @@ function createCarousel(
   let raf = 0;
   let running = true;
   let visible = true;
+  let lastTickT = 0;
 
-  function tick() {
+  function tick(now = performance.now()) {
     if (!running) return;
     if (!visible || document.hidden) {
       raf = 0;
+      lastTickT = 0;
       return;
     }
+    const dt = lastTickT ? Math.min(48, Math.max(1, now - lastTickT)) : 16.667;
+    lastTickT = now;
+    const dtScale = dt / 16.667;
+
     if (!dragging) {
-      target += velocity;
-      velocity *= FRICTION;
+      target += velocity * dtScale;
+      velocity *= Math.pow(FRICTION, dtScale);
       if (Math.abs(velocity) < 0.05) velocity = 0;
       if (
         !snapped &&
         !focusState.active &&
-        performance.now() - lastInput > SNAP_IDLE_MS
+        now - lastInput > SNAP_IDLE_MS
       ) {
         target = centerForIndex(nearestIndex(scroll));
         snapped = true;
@@ -1291,7 +1334,8 @@ function createCarousel(
         : snapped && !pendingFocus
           ? SNAP_EASE
           : EASE;
-    scroll += (target - scroll) * follow;
+    const stepAlpha = 1 - Math.pow(1 - follow, dtScale);
+    scroll += (target - scroll) * stepAlpha;
 
     const ci = centerIndex(scroll);
     if (ci !== lastCenter) {
@@ -1299,11 +1343,11 @@ function createCarousel(
       options.onActiveChange(ci);
     }
 
-    const rawSpeed = scroll - prevScroll;
+    const rawSpeed = (scroll - prevScroll) / Math.max(0.25, dtScale);
     prevScroll = scroll;
     const norm = Math.min(1, Math.abs(rawSpeed) / Math.max(1, SHRINK_MAX));
     const k = norm > scrollEnergy ? SHRINK_ATTACK : SHRINK_DECAY;
-    scrollEnergy += (norm - scrollEnergy) * k;
+    scrollEnergy += (norm - scrollEnergy) * (1 - Math.pow(1 - k, dtScale));
 
     layout();
     refreshHover();
@@ -1320,10 +1364,10 @@ function createCarousel(
 
     lensUniforms.uCenter.value.set(LENS.posX, LENS.posY);
     lensUniforms.uAspect.value = W / H;
-    lensUniforms.uTime.value = performance.now() * 0.001;
+    lensUniforms.uTime.value = now * 0.001;
     const rad = (a: number) => (a * Math.PI) / 180;
     lensUniforms.uRotation.value =
-      rad(LENS.rotation) + rad(LENS.spin) * (performance.now() * 0.001);
+      rad(LENS.rotation) + rad(LENS.spin) * (now * 0.001);
     const fx = focusState.lensFx;
     for (const key of LENS_FX_KEYS) {
       lensUniforms[key].value = lensFxFull[key] * fx;
@@ -1337,6 +1381,22 @@ function createCarousel(
     } catch {
       running = false;
       options.onFatalError();
+      return;
+    }
+
+    const coarse = window.matchMedia("(pointer: coarse)").matches || W < 768;
+    const settled =
+      !dragging &&
+      !entryActive &&
+      !entrySettled &&
+      !focusState.active &&
+      !pendingFocus &&
+      Math.abs(velocity) < 0.04 &&
+      Math.abs(target - scroll) < 0.12 &&
+      scrollEnergy < 0.002;
+    if (coarse && settled) {
+      raf = 0;
+      lastTickT = 0;
       return;
     }
     raf = requestAnimationFrame(tick);
@@ -1381,6 +1441,7 @@ function createCarousel(
 
   function startLoop() {
     if (!running || raf) return;
+    lastTickT = 0;
     raf = requestAnimationFrame(tick);
   }
 
@@ -1409,7 +1470,9 @@ function createCarousel(
     camera.top = H / 2;
     camera.bottom = -H / 2;
     camera.updateProjectionMatrix();
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    const coarseNow = window.matchMedia("(pointer: coarse)").matches || W < 768;
+    const ratio = Math.min(window.devicePixelRatio || 1, coarseNow ? 1.25 : 1.5);
+    lensUniforms.uSamples.value = coarseNow ? 8 : LENS.samples;
     renderer.setPixelRatio(ratio);
     const rw = Math.max(1, Math.round(W * ratio));
     const rh = Math.max(1, Math.round(H * ratio));
@@ -1466,6 +1529,10 @@ function createCarousel(
     document.removeEventListener("visibilitychange", onVisibility);
     renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
     el.removeEventListener("wheel", onWheel);
+    el.removeEventListener("touchstart", onTouchStart);
+    el.removeEventListener("touchmove", onTouchMove);
+    el.removeEventListener("touchend", onTouchEnd);
+    el.removeEventListener("touchcancel", onTouchEnd);
     el.removeEventListener("pointerdown", onPointerDown);
     el.removeEventListener("pointermove", onPointerMove);
     el.removeEventListener("pointerup", onPointerUp);

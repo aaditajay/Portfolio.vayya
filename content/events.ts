@@ -32,8 +32,8 @@ export const events: Event[] = [
     location: "Austin Technologies, Technopark Phase 4",
     organisation: "µLearn Foundation",
     role: "Core Coordinator",
-    about: "A two-day gathering for selected µLearn interns and interest group (IG) leaders.",
-    contribution: "Served as one of the core coordinators of the gathering.",
+    about: "A two-day closed gathering for selected µLearn Foundation interns and interest group leads at Technopark.",
+    contribution: "Co-led planning, session pacing and on-ground operations as part of the core coordination team across both days.",
     image: "/images/Events/Amuse 26.webp",
     featured: true,
   },
@@ -47,9 +47,9 @@ export const events: Event[] = [
     organisation: "µLearn Foundation",
     role: "Program & Ecosystem Coordination (Placeholder)",
     about:
-      "µLearn Foundation hosted two initiatives at Huddle Global 2026 — Tech Unplugged (a deep-tech mentorship space at the Startup Conclave pairing startup founders with experienced mentors) and AI Evolve → Beyond Borders (uniting AI enthusiasts, innovators, founders, and industry leaders to connect regional innovation with global opportunities).",
+      "µLearn Foundation's two-track presence inside Huddle Global: Tech Unplugged, pairing founders with deep-tech mentors, and AI Evolve: Beyond Borders, linking regional AI builders with industry leaders.",
     contribution:
-      "Helped coordinate both initiatives, connecting founders, emerging talent, mentors, and industry leaders across the conclave.",
+      "Coordinated schedules and stakeholder flow across both tracks, connecting participating founders, mentors, student builders and visiting leaders.",
     image: "/images/Events/Huddle Global.webp",
     featured: true,
   },
@@ -62,9 +62,9 @@ export const events: Event[] = [
     organisation: "µLearn Foundation",
     role: "Core Organizer",
     about:
-      "µLearn Foundation's annual flagship leadership training program shaping the next generation of campus leads across Kerala, bringing together 100+ campus leads for an intensive two-day sprint in systems, mindset, and networks.",
+      "µLearn Foundation's annual two-day leadership sprint bringing 100+ campus leads across Kerala together to align on systems, operations and campus strategy.",
     contribution:
-      "Responsible for end-to-end execution — coordinating logistics, managing cross-functional teams, and keeping the two-day program running with precision and energy.",
+      "Handled end-to-end execution across venue logistics, cross-functional teams and two-day run-of-show delivery.",
     facts: [
       { figure: "100+", label: "campus leads across Kerala" },
       { figure: "2 days", label: "flagship leadership training" },
@@ -79,11 +79,11 @@ export const events: Event[] = [
     date: "19 November 2026",
     location: "Travancore Hall, Technopark Phase I, Thiruvananthapuram",
     organisation: "HR Evolve",
-    role: "Digital Presence & Operations Lead",
+    role: "Core Coordinator",
     about:
-      "An HR conclave by HR Evolve that brought HR professionals and leaders together around the future of work, human potential, and intelligent technology.",
+      "An HR Evolve conclave bringing HR professionals and business leaders together around the future of work, talent and applied AI.",
     contribution:
-      "Maintained the complete digital presence for HR Evolve at Elevate 2026 and served in charge of end-to-end event operations.",
+      "Served as Core Coordinator, overseeing end-to-end event operations and leading a dedicated digital team covering social media, the event website, digital promotions, on-screen visual content and print creatives.",
     image: "/images/Events/Elevate 26.webp",
     featured: true,
   },
@@ -95,8 +95,8 @@ export const events: Event[] = [
     location: "Trivandrum, Kerala (Placeholder venue)",
     organisation: "The Purple Movement",
     role: "Strategic Lead",
-    about: "A Purple Movement gathering that brought together 250+ delegates.",
-    contribution: "Led the strategy for the event as the movement's Strategic Lead.",
+    about: "A flagship gathering under The Purple Movement that convened 250+ delegates in Trivandrum.",
+    contribution: "Defined the event strategy and programme structure for the 250+ delegate gathering as the movement's Strategic Lead.",
     facts: [{ figure: "250+", label: "delegates" }],
     image: "/images/Events/Beyond_80.webp",
     featured: true,
@@ -110,8 +110,8 @@ export const events: Event[] = [
     location: "Online · global",
     organisation: "The Purple Movement",
     role: "Contributor",
-    about: "A 24-hour relay around AI and compassion that engaged 200+ leaders across 10+ countries.",
-    contribution: "Contributed to the relay while serving as The Purple Movement's Strategic Lead.",
+    about: "A 24-hour online global relay on human-centred AI engaging 200+ speakers and leaders across 10+ countries.",
+    contribution: "Supported relay planning and coordination during my term as Strategic Lead at The Purple Movement.",
     facts: [
       { figure: "200+", label: "leaders" },
       { figure: "10+", label: "countries" },
@@ -129,9 +129,9 @@ export const events: Event[] = [
     organisation: "µLearn SBC",
     role: "Campus Organiser & Host (Placeholder)",
     about:
-      "A campus session series that brings people from well-known companies in to talk about how things work on the inside.",
+      "A campus session series bringing engineers and practitioners from companies like Amazon and UST to SBCE for candid conversations about industry work.",
     contribution:
-      "Planned speaker outreach, managed student registrations, and coordinated campus logistics across multiple industry sessions.",
+      "Managed speaker outreach, student registration funnels (145 signups and 70+ attendees for Inside Amazon) and on-campus session hosting.",
     facts: [
       { figure: "145", label: "registrations for Inside Amazon" },
       { figure: "70+", label: "attended Inside Amazon" },
@@ -153,24 +153,24 @@ export const moreInitiatives: CampusInitiative[] = [
     name: "Audere '26",
     role: "Campus Lead · Event Strategy (Placeholder)",
     date: "2026",
-    summary: "Flagship campus programme focused on student showcases, peer learning, and hands-on challenges.",
+    summary: "Campus flagship centred on student project showcases, peer feedback and hands-on challenges.",
   },
   {
     name: "UI Forge",
     role: "Workshop Coordinator (Placeholder)",
     date: "2025",
-    summary: "Interactive interface design and prototyping sprint introducing students to practical UI craft.",
+    summary: "Hands-on interface design and prototyping sprint introducing students to practical UI workflows.",
   },
   {
     name: "Agents, Unplugged",
     role: "Session Host & Organiser (Placeholder)",
     date: "2026",
-    summary: "Hands-on campus session unpacking AI agents, workflows, and real-world developer tooling.",
+    summary: "Applied campus workshop breaking down AI agent design, tool workflows and developer stacks.",
   },
   {
     name: "µDawn '26",
     role: "Community Onboarding Lead (Placeholder)",
     date: "2026",
-    summary: "Orientation and kickoff initiative welcoming new student members into the µLearn SBC ecosystem.",
+    summary: "Onboarding kickoff introducing incoming students to µLearn SBC teams and project tracks.",
   },
 ];

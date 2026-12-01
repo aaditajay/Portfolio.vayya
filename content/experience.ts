@@ -48,9 +48,9 @@ export const organisations: Organisation[] = [
     since: "Aug 2025",
     status: "current",
     description:
-      "A non-profit (Section 8) and a community-driven learning ecosystem built around peer learning, proof of work, skill development and access to opportunities.",
+      "A Section 8 non-profit and peer-learning network connecting students across Kerala with industry mentorship, skills and proof-of-work opportunities.",
     involvement:
-      "I work with the Foundation at two levels at once: with the core team at Technopark as a Project Management Intern, and as District Lead for Alappuzha, looking after the campus communities across the district. I started on the digital marketing side, running µLearn's social channels.",
+      "Moved from managing national social channels into district-wide chapter governance and core-team project delivery at Technopark.",
     initiatives: ["Amuse 2026", "Huddle Global 2026", "Mutate '26"],
     annotation: "core team + district, at the same time",
   },
@@ -63,9 +63,9 @@ export const organisations: Organisation[] = [
     since: "Jan 2025",
     status: "current",
     description:
-      "The µLearn campus community at Sree Buddha College of Engineering, Pattoor, where students learn together, run sessions and build proof of work.",
+      "The student µLearn chapter at Sree Buddha College of Engineering, Pattoor, built around peer-led workshops and shipped student projects.",
     involvement:
-      "Where it started. I joined the campus team as Co-Lead in January 2025, helped take the campus to 11th in the national rankings, and now lead the execom and the wider student community.",
+      "Stepped up from co-building the chapter's event engine in year one to leading the 25-member executive committee.",
     initiatives: ["Inside Series", "UI Forge", "Audere '26", "µDawn '26", "Agents, Unplugged"],
     annotation: "where it started",
   },
@@ -78,9 +78,9 @@ export const organisations: Organisation[] = [
     since: "Feb 2025",
     status: "current",
     description:
-      "The IEEE student branch at Sree Buddha College of Engineering, home to technical societies including the Industry Applications Society (IAS).",
+      "The student IEEE branch at Sree Buddha College of Engineering, encompassing technical chapters including the Industry Applications Society (IAS).",
     involvement:
-      "I began on the membership side, growing engagement across the branch, and now chair the Industry Applications Society, bringing professionals in to connect what we study with how industry actually works.",
+      "Started by turning around member engagement across the branch before moving on to chair the Industry Applications Society.",
   },
   {
     id: "assistrend",
@@ -91,9 +91,9 @@ export const organisations: Organisation[] = [
     since: "Aug 2026",
     until: "Oct 2026",
     status: "archived",
-    description: "The team building the Assistrend application.",
+    description: "Product engineering team building the Assistrend software platform.",
     involvement:
-      "A hands-on engineering internship. I worked in Python on the backend of the application's systems: APIs, server-side logic and backend functionality, as part of a larger team.",
+      "Embedded on the backend team during a three-month technical internship to ship core Python services.",
   },
   {
     id: "purple-movement",
@@ -104,9 +104,9 @@ export const organisations: Organisation[] = [
     since: "May 2025",
     until: "Dec 2025",
     status: "archived",
-    description: "A student-led reformative initiative from Kerala.",
+    description: "A student-led initiative in Kerala focused on youth leadership and cross-community collaboration.",
     involvement:
-      "As Strategic Lead I led the strategy for Beyond:80 and contributed to AI + Compassion, a global 24-hour relay. Less about volunteering, more about deciding what to do and how it would come together.",
+      "Focused on programme architecture and operational decisions rather than day-of execution support.",
     initiatives: ["Beyond:80", "AI + Compassion"],
     annotation: "not just volunteering",
   },
@@ -122,8 +122,8 @@ export const roles: Record<string, Role[]> = {
       end: null,
       status: "current",
       points: [
-        "Manage 2+ concurrent projects using Agile (Scrum/Kanban), tracking milestones and on-time delivery across 5+ cross-functional teams",
-        "Standardised documentation workflows, cutting coordination overhead by ~30% across a 100+ member organisation",
+        "Own delivery schedules for 2+ concurrent initiatives using Scrum and Kanban, coordinating milestones across 5+ cross-functional teams",
+        "Standardised handoff and documentation workflows, cutting coordination overhead by ~30% across a 100+ member organisation",
       ],
     },
     {
@@ -133,8 +133,8 @@ export const roles: Record<string, Role[]> = {
       end: null,
       status: "current",
       points: [
-        "Oversee operations across 5+ campuses, coordinating 25+ campus leads",
-        "Keep 100+ execom members aligned through OKRs",
+        "Run chapter operations across 5+ colleges in Alappuzha, mentoring and aligning 25+ campus leads",
+        "Set quarterly OKRs and review cadence to keep 100+ execom members shipping on schedule",
       ],
     },
     {
@@ -144,8 +144,8 @@ export const roles: Record<string, Role[]> = {
       end: "Jan 2026",
       status: "archived",
       points: [
-        "Managed 5+ social media accounts",
-        "Grew @mulearnofficial to 10,000+ followers (40%+ growth) with a data-driven content strategy across Instagram, LinkedIn and X",
+        "Planned publishing calendars and campaign rollouts across 5+ official Foundation accounts",
+        "Grew @mulearnofficial to 10,000+ followers (40%+ growth) across Instagram, LinkedIn and X using performance-led content planning",
       ],
     },
   ],
@@ -157,8 +157,8 @@ export const roles: Record<string, Role[]> = {
       end: null,
       status: "current",
       points: [
-        "Lead a 25-member execom and a 100+ strong active student community",
-        "Run strategic events and workshops aligned with µLearn's national engagement models",
+        "Direct a 25-member executive committee supporting a 100+ active student community",
+        "Design recurring campus programmes and technical workshops mapped to µLearn's national tracks",
       ],
     },
     {
@@ -168,9 +168,8 @@ export const roles: Record<string, Role[]> = {
       end: "Jan 2026",
       status: "archived",
       points: [
-        "Initiated 30+ events in one academic year",
-        "Drove the campus to 250,000+ karma points and a national ranking of 11th out of 100+ campuses",
-        "Grew active participation 3x",
+        "Built and ran a 30+ event annual calendar, tripling active student participation (3x)",
+        "Lifted campus output past 250,000+ karma points, reaching 11th place out of 100+ campuses nationally",
       ],
     },
   ],
@@ -183,8 +182,8 @@ export const roles: Record<string, Role[]> = {
       end: null,
       status: "current",
       points: [
-        "Head a 40+ member technical society",
-        "Organise industry-oriented workshops and speaker sessions with 10+ professionals",
+        "Lead a 40+ member technical society, owning programme planning and speaker partnerships",
+        "Organise applied engineering sessions and workshops with 10+ industry professionals",
       ],
     },
     {
@@ -195,8 +194,8 @@ export const roles: Record<string, Role[]> = {
       end: "Feb 2026",
       status: "archived",
       points: [
-        "Grew membership engagement by 60% year on year",
-        "Coordinated 10+ cross-team events, increasing IEEE campus participation by 45%",
+        "Drove a 60% year-on-year rise in membership engagement through structured onboarding and follow-ups",
+        "Coordinated 10+ cross-team branch events, increasing IEEE campus participation by 45%",
       ],
     },
   ],
@@ -207,7 +206,7 @@ export const roles: Record<string, Role[]> = {
       start: "Aug 2026",
       end: "Oct 2026",
       status: "archived",
-      points: ["Backend development in Python: API development, server-side logic and backend functionality"],
+      points: ["Built and maintained Python backend APIs, server-side request workflows and core application services within the engineering team"],
     },
   ],
   "purple-movement": [
@@ -218,8 +217,8 @@ export const roles: Record<string, Role[]> = {
       end: "Dec 2025",
       status: "archived",
       points: [
-        "Led strategy for Beyond:80 (250+ delegates)",
-        "Contributed to AI + Compassion, a global 24-hour relay engaging 200+ leaders across 10+ countries",
+        "Shaped programme strategy and execution plans for Beyond:80, convening 250+ delegates",
+        "Supported coordination on AI + Compassion, a 24-hour global relay connecting 200+ leaders across 10+ countries",
       ],
     },
   ],

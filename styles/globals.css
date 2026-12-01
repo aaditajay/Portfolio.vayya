@@ -22,7 +22,6 @@
 
   --f-display: "Outfit", system-ui, sans-serif;
   --f-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --f-hand: "Caveat", cursive;
 
   --gutter: clamp(1.25rem, 4vw, 3.5rem);
   --max: 1440px;
@@ -202,16 +201,15 @@ em {
   color: var(--forest);
 }
 .handnote {
-  font-family: var(--f-hand);
-  font-size: clamp(1.35rem, 1.1rem + 0.6vw, 1.75rem);
-  line-height: 1.1;
-  color: var(--brick);
-  transform: rotate(-2deg);
-  transform-origin: left;
-  margin-block: 1.5rem;
+  font-family: var(--f-display);
+  font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--grey);
+  margin-block: 1.25rem;
 }
 .handnote--dark {
-  color: var(--olive);
+  color: var(--sage);
 }
 
 .pending {
@@ -221,7 +219,7 @@ em {
   line-height: 1;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--brick);
+  color: var(--ink-2);
   border: 1px dashed currentColor;
   padding: 0.3em 0.5em;
   border-radius: 2px;
@@ -976,7 +974,7 @@ em {
   font-size: 0.72rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--brick);
+  color: var(--grey);
   padding-bottom: 0.9rem;
   border-bottom: 2px solid var(--charcoal);
 }
@@ -1003,11 +1001,9 @@ em {
 }
 .dossier-cover__note {
   margin-top: 1.5rem;
-  font-family: var(--f-hand);
-  font-size: clamp(1.4rem, 1.1rem + 0.8vw, 2rem);
-  color: var(--brick);
-  transform: rotate(-1.5deg);
-  transform-origin: left;
+  font-family: var(--f-display);
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.15rem);
+  color: var(--grey);
 }
 .dossier-cover__grid {
   display: grid;
@@ -1062,13 +1058,13 @@ em {
   transition: background-color 0.25s, padding-left 0.35s var(--ease);
 }
 .index__row:hover {
-  background: rgba(166, 79, 64, 0.06);
+  background: rgba(32, 33, 31, 0.04);
   padding-left: 0.5rem;
 }
 .index__num {
   font-family: var(--f-mono);
   font-size: 0.75rem;
-  color: var(--brick);
+  color: var(--grey);
 }
 .index__name {
   font-weight: 700;
@@ -1113,24 +1109,15 @@ em {
 .record__head {
   width: 100%;
   display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr) auto 2.5rem;
+  grid-template-columns: minmax(0, 1fr) auto 2.5rem;
   grid-template-areas:
-    "ref name stamp toggle"
-    "ref meta stamp toggle";
+    "name stamp toggle"
+    "meta stamp toggle";
   column-gap: 1.5rem;
   row-gap: 0.35rem;
   align-items: center;
   text-align: left;
   padding-block: clamp(1.4rem, 3vw, 2.25rem);
-}
-.record__ref {
-  grid-area: ref;
-  align-self: start;
-  padding-top: 0.6rem;
-  font-family: var(--f-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.08em;
-  color: var(--brick);
 }
 .record__name {
   grid-area: name;
@@ -1204,7 +1191,7 @@ em {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
   gap: clamp(2rem, 5vw, 5rem);
-  padding: 0.5rem 0 clamp(2.5rem, 5vw, 4rem) 8rem;
+  padding: 0.5rem 0 clamp(2.5rem, 5vw, 4rem) 0;
   opacity: 0;
   transform: translateY(-8px);
   transition: opacity 0.5s, transform 0.6s var(--ease);
@@ -1216,7 +1203,7 @@ em {
 }
 .record__inner .label {
   margin: 0 0 0.6rem;
-  color: var(--brick);
+  color: var(--grey);
 }
 .record__desc {
   font-size: 1.05rem;
@@ -1250,11 +1237,11 @@ em {
   color: var(--grey);
 }
 .role__note {
-  font-family: var(--f-hand);
-  font-size: 1.2rem;
-  line-height: 1.1;
-  color: var(--brick);
-  margin-top: 0.2rem;
+  font-family: var(--f-display);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  color: var(--grey);
+  margin-top: 0.25rem;
 }
 .role__dates {
   font-family: var(--f-mono);
@@ -1277,14 +1264,14 @@ em {
 }
 .ticks li {
   position: relative;
-  padding-left: 1.4rem;
+  padding-left: 1.15rem;
   line-height: 1.45;
 }
 .ticks li::before {
-  content: "—";
+  content: "·";
   position: absolute;
   left: 0;
-  color: var(--brick);
+  color: var(--grey);
 }
 .tags {
   display: flex;
@@ -1314,14 +1301,10 @@ em {
   .record__head {
     grid-template-columns: minmax(0, 1fr) 2.5rem;
     grid-template-areas:
-      "ref toggle"
       "name toggle"
       "meta meta"
       "stamp stamp";
     row-gap: 0.6rem;
-  }
-  .record__ref {
-    padding-top: 0;
   }
   .record__stamp {
     justify-self: start;
@@ -1489,10 +1472,15 @@ em {
   color: rgba(250, 249, 245, 0.6);
 }
 .entry__kicker {
-  font-family: var(--f-hand);
-  font-size: 1.5rem;
-  color: var(--brick);
+  font-family: var(--f-display);
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.2rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--grey);
   margin-top: 0.5rem;
+}
+.showcase--dark .entry__kicker {
+  color: rgba(250, 249, 245, 0.65);
 }
 .entry__intro {
   font-size: clamp(1.05rem, 1rem + 0.35vw, 1.3rem);
@@ -1863,6 +1851,12 @@ em {
   padding-top: clamp(3rem, 6vw, 4.5rem);
   font-size: 0.92rem;
 }
+.footer.closing {
+  background: var(--forest);
+  color: var(--offwhite);
+  padding-block: clamp(4.5rem, 8vw, 7rem) 0;
+  font-size: inherit;
+}
 .footer__grid {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr;
@@ -1895,14 +1889,16 @@ em {
 .footer__base {
   display: flex;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 1rem;
+  margin-top: clamp(2rem, 4vw, 3rem);
   padding-block: 1.25rem;
   border-top: 1px solid var(--rule-light);
   font-family: var(--f-mono);
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 @media (max-width: 700px) {
   .footer__grid {
@@ -2246,6 +2242,7 @@ em {
   line-height: 1.45;
   opacity: 0.85;
   max-width: 30rem;
+  white-space: pre-line;
 }
 .contact__mail {
   display: grid;
@@ -2637,6 +2634,8 @@ em {
   overflow: hidden;
   color: #111;
   outline: none;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
 }
 .lgc:focus-visible {
   box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.2);
@@ -2644,6 +2643,7 @@ em {
 .lgc__fill {
   position: absolute;
   inset: 0;
+  touch-action: pan-y;
 }
 .lgc__title,
 .lgc__counter,
@@ -2715,6 +2715,9 @@ em {
   padding: 1.5rem var(--gutter);
   text-align: left;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
 }
 .lgc-fallback__rail {
   display: flex;
@@ -2725,6 +2728,7 @@ em {
   flex: 0 0 clamp(260px, 34vw, 440px);
   display: grid;
   gap: 0.75rem;
+  scroll-snap-align: center;
 }
 .lgc-fallback__card img {
   width: 100%;
@@ -2998,10 +3002,11 @@ em {
   line-height: 1;
 }
 .item-modal__sub {
-  font-family: var(--f-hand);
-  font-size: 1.4rem;
-  color: var(--forest);
-  margin-top: 0.35rem;
+  font-family: var(--f-display);
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--ink-2);
+  margin-top: 0.4rem;
 }
 .item-modal__desc {
   margin-top: 1.1rem;

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import CopyEmail from "@/components/CopyEmail";
 import RichLine from "@/components/RichLine";
-import { defaultPages } from "@/lib/cms/files-source";
+import { defaultPages, defaultUiCopy } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,6 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Contact() {
   const { site, pages } = await getSiteContent();
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
   const p = pages?.contact ?? defaultPages.contact;
   const ex = (p.extra ?? {}) as Record<string, unknown>;
   const whereSuffix =
@@ -34,7 +35,7 @@ export default async function Contact() {
             <a href={`mailto:${site.email}`} className="contact__email">
               {site.email}
             </a>
-            <CopyEmail email={site.email} />
+            <CopyEmail email={site.email} label={ui.contactCopyLabel} copiedLabel={ui.contactCopiedLabel} />
           </div>
         </Reveal>
         <ul className="closing__links">
@@ -48,7 +49,7 @@ export default async function Contact() {
           ))}
         </ul>
         <p className="contact__where">
-          Based in {site.location}. {whereSuffix}
+          {ui.contactBasedInPrefix} {site.location}. {whereSuffix}
         </p>
       </div>
     </section>

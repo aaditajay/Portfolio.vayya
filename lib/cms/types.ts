@@ -15,6 +15,63 @@ import type { Testimonial } from "@/content/testimonials";
 
 export type { Organisation, Role, Project, Experiment, Event, CampusInitiative, Testimonial };
 
+export type UiCopy = {
+  navMenuLabel: string;
+  navCloseLabel: string;
+  skipToContent: string;
+  navFootNote: string;
+  heroResumeLabel: string;
+  heroResumePendingTitle: string;
+  xpPresent: string;
+  xpCurrent: string;
+  xpPast: string;
+  xpTbd: string;
+  dossierColNo: string;
+  dossierColOrg: string;
+  dossierColCategory: string;
+  dossierColRoles: string;
+  dossierColSince: string;
+  dossierColStatus: string;
+  dossierRoleSingular: string;
+  dossierRolePlural: string;
+  dossierFileSummary: string;
+  dossierInvolvement: string;
+  dossierPositionsHeld: string;
+  dossierInitiatives: string;
+  dossierStartDate: string;
+  dossierEndDate: string;
+  statusCurrent: string;
+  statusArchived: string;
+  statusOngoing: string;
+  projectProblemLabel: string;
+  projectWhatLabel: string;
+  projectPartLabel: string;
+  projectContributionPending: string;
+  projectStackPending: string;
+  projectGithubLabel: string;
+  projectGithubPending: string;
+  projectLiveLabel: string;
+  projectLivePending: string;
+  projectPendingPrefix: string;
+  projectConceptsLabel: string;
+  projectModalCta: string;
+  eventDateLabel: string;
+  eventRoleLabel: string;
+  eventLocationLabel: string;
+  eventContributionLabel: string;
+  eventRolePending: string;
+  eventContributionPending: string;
+  eventModalCta: string;
+  testimonialEmptySlot: string;
+  testimonialAwaitingPrefix: string;
+  contactBasedInPrefix: string;
+  contactCopyLabel: string;
+  contactCopiedLabel: string;
+  notFoundEyebrow: string;
+  notFoundTitle: string;
+  notFoundCta: string;
+};
+
 export type SiteSettings = {
   name: string;
   url: string;
@@ -37,6 +94,7 @@ export type SiteSettings = {
   closingLine?: string;
   closingAsk?: string;
   roleOrder?: string[];
+  uiCopy?: UiCopy;
   socials: { label: string; href: string; handle: string }[];
 };
 

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Reveal from "@/components/Reveal";
-import Closing from "@/components/Closing";
 import RichLine from "@/components/RichLine";
 import { ArrowLink } from "@/components/bits";
 import { defaultPages } from "@/lib/cms/files-source";
@@ -50,7 +49,7 @@ export default async function About() {
 
       <section className="about-block" aria-labelledby="opening-title">
         <div className="wrap about-grid">
-          <p className="label">{str("openingEyebrow", "01 — Opening")}</p>
+          <p className="label">{str("openingEyebrow", "01 · Opening")}</p>
           <div>
             <Reveal>
               <h2 id="opening-title" className="display-l">
@@ -72,7 +71,7 @@ export default async function About() {
       <section className="beliefs" aria-labelledby="beliefs-title">
         <div className="wrap">
           <p className="label label--light" id="beliefs-title">
-            {str("beliefsEyebrow", "02 — What I believe")}
+            {str("beliefsEyebrow", "02 · What I believe")}
           </p>
           <ol className="beliefs__list">
             {beliefs.map((b, i) => (
@@ -87,7 +86,7 @@ export default async function About() {
 
       <section className="about-block" aria-labelledby="approach-title">
         <div className="wrap about-grid">
-          <p className="label">{str("approachEyebrow", "03 — How I work")}</p>
+          <p className="label">{str("approachEyebrow", "03 · How I work")}</p>
           <div>
             <h2 id="approach-title" className="display-l">
               <RichLine text={str("approachTitle")} />
@@ -107,7 +106,7 @@ export default async function About() {
 
       <section className="about-block about-block--rule" aria-labelledby="beyond-title">
         <div className="wrap about-grid">
-          <p className="label">{str("beyondEyebrow", "04 — Beyond work")}</p>
+          <p className="label">{str("beyondEyebrow", "04 · Beyond work")}</p>
           <div className="split">
             <div>
               <h2 id="beyond-title" className="display-m">
@@ -137,7 +136,7 @@ export default async function About() {
 
       <section className="about-block about-block--rule" aria-labelledby="toolkit-title">
         <div className="wrap about-grid">
-          <p className="label">{str("toolkitEyebrow", "05 — Toolkit")}</p>
+          <p className="label">{str("toolkitEyebrow", "05 · Toolkit")}</p>
           <div>
             <h2 id="toolkit-title" className="display-m">
               <RichLine text={str("toolkitTitle")} />
@@ -161,8 +160,6 @@ export default async function About() {
           </div>
         </div>
       </section>
-
-      <Closing line={p.closingLine ? <RichLine text={p.closingLine} /> : undefined} />
     </>
   );
 }

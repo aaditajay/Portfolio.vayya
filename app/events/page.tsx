@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
-import Closing from "@/components/Closing";
 import RichLine from "@/components/RichLine";
 import { EventEntry } from "@/components/Entries";
-import { defaultPages } from "@/lib/cms/files-source";
+import { defaultPages, defaultUiCopy } from "@/lib/cms/files-source";
 import { getSiteContent } from "@/lib/cms/get-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +12,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Events() {
-  const { events, moreInitiatives, pages } = await getSiteContent();
+  const { events, moreInitiatives, pages, site } = await getSiteContent();
+  const ui = { ...defaultUiCopy, ...(site.uiCopy ?? {}) };
   const p = pages?.events ?? defaultPages.events;
   const ex = (p.extra ?? {}) as Record<string, unknown>;
   const str = (k: string, fb = "") => (typeof ex[k] === "string" ? (ex[k] as string) : fb);
@@ -36,7 +36,7 @@ export default async function Events() {
                   {e.group}
                 </p>
               )}
-              <EventEntry event={e} index={i} />
+              <EventEntry event={e} index={i} ui={ui} />
             </div>
           ))}
         </div>
@@ -63,8 +63,6 @@ export default async function Events() {
           </ul>
         </div>
       </section>
-
-      <Closing line={p.closingLine ? <RichLine text={p.closingLine} /> : undefined} />
     </>
   );
 }

@@ -13,12 +13,18 @@ export default function Nav({
   nav,
   logoUrl = "/icons/Icon.svg",
   brandName = "Aadit Ajay",
-  footNote = "Kerala, India — aaditajay@gmail.com",
+  footNote = "Kerala, India · aaditajay@gmail.com",
+  menuLabel = "Menu",
+  closeLabel = "Close",
+  skipLabel = "Skip to content",
 }: {
   nav: NavItem[];
   logoUrl?: string;
   brandName?: string;
   footNote?: string;
+  menuLabel?: string;
+  closeLabel?: string;
+  skipLabel?: string;
 }) {
   const pathname = usePathname();
   const isHome = pathname === "/";
@@ -67,10 +73,10 @@ export default function Nav({
   return (
     <header className={`nav ${overHero && !open ? "nav--hero" : "nav--solid"} ${open ? "nav--open" : ""}`}>
       <a href="#main" className="skip-link">
-        Skip to content
+        {skipLabel}
       </a>
       <div className="nav__bar">
-        <Link href="/" className="nav__brand" aria-label={`${brandName} — home`}>
+        <Link href="/" className="nav__brand" aria-label={`${brandName} · home`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={encodeURI(logoUrl)} alt="" width={56} height={32} className="nav__logo" />
         </Link>
@@ -99,7 +105,7 @@ export default function Nav({
           aria-controls="mobile-menu"
           onClick={() => setOpen((o) => !o)}
         >
-          <span className="nav__toggle-label">{open ? "Close" : "Menu"}</span>
+          <span className="nav__toggle-label">{open ? closeLabel : menuLabel}</span>
           <span className="nav__toggle-icon" aria-hidden="true" />
         </button>
       </div>

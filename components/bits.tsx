@@ -3,13 +3,13 @@ import type { ReactNode } from "react";
 
 /** Alt text that says so when the image is still a placeholder. */
 export function altFor(src: string | null | undefined, real: string) {
-  return src?.includes("placeholder") ? `Placeholder image — ${real.split(" — ")[0]}` : real;
+  return src?.includes("placeholder") ? `Placeholder image: ${real.split(" · ")[0]}` : real;
 }
 
 /** Small brick-red annotation for information that still has to be confirmed. */
 export function Pending({ children = "To confirm" }: { children?: ReactNode }) {
   return (
-    <span className="pending" title="Placeholder — to be confirmed before publishing">
+    <span className="pending" title="Placeholder, to be confirmed before publishing">
       {children}
     </span>
   );
@@ -20,8 +20,8 @@ export function Fact({ value, missing = "To confirm" }: { value: string | null |
   return value ? <>{value}</> : <Pending>{missing}</Pending>;
 }
 
-export function Stamp({ status }: { status: "current" | "archived" | "ongoing" }) {
-  return <span className={`stamp stamp--${status}`}>{status}</span>;
+export function Stamp({ status, label }: { status: "current" | "archived" | "ongoing"; label?: string }) {
+  return <span className={`stamp stamp--${status}`}>{label || status}</span>;
 }
 
 export function Label({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -78,14 +78,14 @@ export function Placeholder({
   ratio?: string;
 }) {
   return (
-    <div className={`ph ph--${tone}`} style={{ aspectRatio: ratio }} role="img" aria-label={`${kind} of ${title} — to be added`}>
+    <div className={`ph ph--${tone}`} style={{ aspectRatio: ratio }} role="img" aria-label={`${kind} of ${title}, to be added`}>
       <span className="ph__mark" aria-hidden="true">
         {mark}
       </span>
       <span className="ph__corner ph__corner--tl" aria-hidden="true" />
       <span className="ph__corner ph__corner--br" aria-hidden="true" />
       <span className="ph__label" aria-hidden="true">
-        {kind} to come — {title}
+        {kind} to come: {title}
       </span>
     </div>
   );

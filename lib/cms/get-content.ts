@@ -16,7 +16,7 @@ import { unstable_cache } from "next/cache";
 import { draftMode } from "next/headers";
 import { createClient } from "@supabase/supabase-js";
 import { supabaseServer } from "@/lib/supabase/server";
-import { defaultHomeSections, defaultPages, defaultSiteExtras, filesContent } from "./files-source";
+import { defaultHomeSections, defaultPages, defaultSiteExtras, defaultUiCopy, filesContent } from "./files-source";
 import type { SiteContent } from "./types";
 import fallback from "./fallback-release.json";
 
@@ -76,7 +76,11 @@ function mergeDefaults(raw: SiteContent): SiteContent {
   }
   return {
     ...raw,
-    site: { ...defaultSiteExtras, ...raw.site },
+    site: {
+      ...defaultSiteExtras,
+      ...raw.site,
+      uiCopy: { ...defaultUiCopy, ...(raw.site?.uiCopy ?? {}) },
+    },
     homeSections: raw.homeSections?.length ? raw.homeSections : defaultHomeSections,
     pages: mergedPages,
   };

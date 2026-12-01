@@ -14,8 +14,9 @@ export async function publishAction(_: ActionResult | null, form: FormData): Pro
   const { data, error } = await sb.rpc("publish_site", { note });
   if (error) return { ok: false, message: `Publish failed: ${error.message}` };
   updateTag(CMS_TAG);
+  revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
-  return { ok: true, message: `Published release v${data}. The live site updates within seconds.` };
+  return { ok: true, message: `Published release v${data}. The live site is updated.` };
 }
 
 /** Make an earlier release live again (recorded as a new release). */
@@ -26,6 +27,7 @@ export async function restoreAction(_: ActionResult | null, form: FormData): Pro
   const { data, error } = await sb.rpc("restore_release", { target });
   if (error) return { ok: false, message: `Restore failed: ${error.message}` };
   updateTag(CMS_TAG);
+  revalidatePath("/", "layout");
   revalidatePath("/admin", "layout");
   return { ok: true, message: `Restored v${target} as release v${data}.` };
 }
