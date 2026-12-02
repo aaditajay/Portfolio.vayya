@@ -629,7 +629,7 @@ em {
   position: relative;
   height: 100vh;
   height: 100svh;
-  min-height: 600px;
+  min-height: 540px;
   overflow: hidden;
   color: var(--offwhite);
   background: var(--forest-deep);
@@ -682,7 +682,7 @@ em {
   align-items: flex-end;
   justify-content: space-between;
   gap: 2rem;
-  padding: 0 clamp(1.25rem, 1.6vw, 2rem) clamp(1.5rem, 3.2vh, 2.5rem) var(--gutter);
+  padding: 0 clamp(1.25rem, 1.6vw, 2rem) clamp(1.1rem, 2.8svh, 2.5rem) var(--gutter);
 }
 .hero__intro {
   max-width: 22rem;
@@ -730,7 +730,7 @@ em {
 .hero__wordmark {
   display: block;
   font-weight: 900;
-  font-size: clamp(4.25rem, 1rem + 9.5vw, 11.5rem);
+  font-size: clamp(3.75rem, 1rem + min(9.5vw, 14.5svh), 11.5rem);
   line-height: 0.8;
   letter-spacing: -0.05em;
   padding: 0.04em 0.02em 0.06em;
@@ -785,6 +785,18 @@ em {
   from {
     opacity: 0;
     transform: translateY(18px);
+  }
+}
+
+@media (max-height: 740px) and (min-width: 861px) {
+  .hero__roles {
+    top: 51%;
+  }
+  .hero__btn {
+    padding: 0.5rem 0.85rem;
+  }
+  .hero__foot {
+    padding-bottom: clamp(0.9rem, 2.2svh, 1.5rem);
   }
 }
 
@@ -1761,7 +1773,7 @@ em {
   position: relative;
   background: var(--forest);
   color: var(--offwhite);
-  padding-block: clamp(4.5rem, 8vw, 7rem) clamp(3rem, 5vw, 4rem);
+  padding-block: clamp(3.25rem, min(8vw, 9svh), 7rem) clamp(2.5rem, min(5vw, 6svh), 4rem);
   overflow: hidden;
 }
 .closing::before {
@@ -1778,7 +1790,7 @@ em {
   position: relative;
 }
 .closing__title {
-  font-size: clamp(2.5rem, 1rem + 6vw, 7.5rem);
+  font-size: clamp(2.35rem, 0.9rem + min(6vw, 8.5svh), 7.5rem);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.95;
@@ -1794,7 +1806,7 @@ em {
   justify-content: space-between;
   align-items: flex-end;
   gap: 1.5rem 3rem;
-  margin-top: clamp(3rem, 6vw, 5rem);
+  margin-top: clamp(2rem, min(6vw, 7svh), 5rem);
   padding-top: 2rem;
   border-top: 1px solid var(--rule-light);
 }
@@ -1817,7 +1829,7 @@ em {
 .closing__links {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin-top: 3rem;
+  margin-top: clamp(2rem, min(4vw, 4.5svh), 3rem);
   border-top: 1px solid var(--rule-light);
 }
 .closing__links a {
@@ -1854,7 +1866,7 @@ em {
 .footer.closing {
   background: var(--forest);
   color: var(--offwhite);
-  padding-block: clamp(4.5rem, 8vw, 7rem) 0;
+  padding-block: clamp(3.25rem, min(8vw, 9svh), 7rem) 0;
   font-size: inherit;
 }
 .footer__grid {
@@ -1913,8 +1925,8 @@ em {
    Page headers
    ========================================================================== */
 .page-header {
-  padding-top: calc(var(--nav-h) + clamp(3.5rem, 9vw, 8rem));
-  padding-bottom: clamp(2.5rem, 6vw, 5rem);
+  padding-top: calc(var(--nav-h) + clamp(2rem, min(7vw, 8svh), 7.5rem));
+  padding-bottom: clamp(1.75rem, min(4.5vw, 5svh), 4.75rem);
 }
 .page-header--paper {
   background: var(--paper);
@@ -1930,7 +1942,7 @@ em {
   color: var(--sage);
 }
 .page-header__title {
-  font-size: clamp(2.75rem, 1rem + 7vw, 9rem);
+  font-size: clamp(2.5rem, 1rem + min(6.5vw, 9.5svh), 8.5rem);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 0.92;
@@ -1938,9 +1950,9 @@ em {
   text-wrap: balance;
 }
 .page-header__lede {
-  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  margin-top: clamp(1.25rem, min(3vw, 3.5svh), 2.5rem);
   max-width: 36rem;
-  font-size: clamp(1.1rem, 1rem + 0.4vw, 1.35rem);
+  font-size: clamp(1.05rem, 0.95rem + 0.4vw, 1.35rem);
   line-height: 1.45;
   opacity: 0.85;
 }
@@ -1978,7 +1990,7 @@ em {
   display: block;
   width: auto;
   max-width: none;
-  height: min(calc(100svh - var(--nav-h) + 1rem), 58vw);
+  height: min(calc(100svh - var(--nav-h) + 0.5rem), 45vw);
   margin-left: 0;
   mix-blend-mode: multiply;
   animation: rise 1.4s var(--ease) both;
@@ -1987,16 +1999,16 @@ em {
   position: relative;
   z-index: 2;
   justify-self: end;
-  width: min(100%, 62ch);
-  padding: clamp(3rem, 6vw, 5rem) var(--gutter);
+  width: min(55%, 54ch);
+  padding: clamp(1.75rem, 4.5svh, 4.5rem) var(--gutter);
   text-align: right;
   background: transparent;
 }
 .about-hero__text .label {
-  margin-bottom: 2rem;
+  margin-bottom: clamp(1rem, 2.5svh, 2rem);
 }
 .statement {
-  font-size: clamp(1.8rem, 0.4rem + 3.5vw, 4.5rem);
+  font-size: clamp(1.35rem, 0.35rem + min(3.3vw, 5.2svh), 4.25rem);
   font-weight: 800;
   line-height: 1.08;
   letter-spacing: -0.01em;
@@ -2025,6 +2037,9 @@ em {
     width: 100%;
     padding: 3rem var(--gutter) 1rem;
     text-align: left;
+  }
+  .statement {
+    font-size: clamp(1.65rem, 0.7rem + 3.5vw, 2.4rem);
   }
   .about-hero__portrait {
     position: relative;
@@ -2210,8 +2225,8 @@ em {
   min-height: 100svh;
   background: var(--forest-deep);
   color: var(--offwhite);
-  padding-top: calc(var(--nav-h) + clamp(4rem, 10vw, 9rem));
-  padding-bottom: clamp(3rem, 6vw, 5rem);
+  padding-top: calc(var(--nav-h) + clamp(1.75rem, 6svh, 7rem));
+  padding-bottom: clamp(2rem, 4.5svh, 4.5rem);
   overflow: hidden;
 }
 .contact .wrap {
@@ -2219,7 +2234,7 @@ em {
   z-index: 2;
 }
 .contact__title {
-  font-size: clamp(3rem, 1rem + 9vw, 11rem);
+  font-size: clamp(2.5rem, 0.85rem + min(7.5vw, 11svh), 10rem);
   font-weight: 800;
   letter-spacing: -0.05em;
   line-height: 0.88;
@@ -2232,13 +2247,13 @@ em {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 2rem 4rem;
-  margin-top: clamp(3rem, 6vw, 5rem);
-  padding-top: 2rem;
+  margin-top: clamp(1.5rem, 4svh, 4.5rem);
+  padding-top: clamp(1.25rem, 2.5svh, 2rem);
   border-top: 1px solid var(--rule-light);
   align-items: start;
 }
 .contact__lede {
-  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+  font-size: clamp(1.05rem, 0.95rem + min(0.5vw, 0.7svh), 1.4rem);
   line-height: 1.45;
   opacity: 0.85;
   max-width: 30rem;
@@ -2250,7 +2265,7 @@ em {
   justify-items: start;
 }
 .contact__email {
-  font-size: clamp(1.5rem, 1rem + 2.2vw, 3rem);
+  font-size: clamp(1.35rem, 0.9rem + min(2vw, 3svh), 2.85rem);
   font-weight: 700;
   letter-spacing: -0.03em;
   text-decoration: none;
@@ -2274,7 +2289,7 @@ em {
   border-color: var(--sage);
 }
 .contact__where {
-  margin-top: 2.5rem;
+  margin-top: clamp(1.25rem, 3svh, 2.5rem);
   font-family: var(--f-mono);
   font-size: 0.75rem;
   opacity: 0.55;
@@ -2359,7 +2374,7 @@ em {
 .acc-track .acc-title {
   margin: 0;
   font-family: var(--f-display);
-  font-size: clamp(34px, 5.4vw, 84px);
+  font-size: clamp(28px, min(5.4vw, 8.5svh), 84px);
   font-weight: 800;
   letter-spacing: -0.045em;
   line-height: 0.95;
@@ -2526,18 +2541,31 @@ em {
    ========================================================================== */
 .about-hero--home {
   padding-top: 0;
-  min-height: min(820px, 58vw);
+  min-height: clamp(520px, 92svh, 820px);
   border-bottom: 0;
 }
 .about-hero--home .about-hero__portrait img {
-  height: min(800px, 56vw);
+  height: min(800px, 88svh, 45vw);
+}
+.about-hero--home .about-hero__text {
+  width: min(56%, 56ch);
+  padding: clamp(1.75rem, 4svh, 4rem) var(--gutter);
+}
+.about-hero--home .statement {
+  font-size: clamp(1.35rem, 0.35rem + min(2.8vw, 4.5svh), 3.6rem);
 }
 .about-hero__link {
-  margin-top: 2.5rem;
+  margin-top: clamp(1.25rem, 3svh, 2.5rem);
 }
 @media (max-width: 860px) {
   .about-hero--home {
     min-height: auto;
+  }
+  .about-hero--home .about-hero__text {
+    width: 100%;
+  }
+  .about-hero--home .statement {
+    font-size: clamp(1.55rem, 0.65rem + 3.2vw, 2.3rem);
   }
   .about-hero--home .about-hero__portrait img {
     height: auto;
@@ -2938,11 +2966,12 @@ em {
 .item-modal__card {
   position: relative;
   width: min(760px, 100%);
+  max-height: calc(100svh - 2rem);
+  overflow-y: auto;
   background: var(--offwhite);
   color: var(--charcoal);
   border: 1px solid var(--rule);
   border-radius: 12px;
-  overflow: hidden;
   box-shadow: 0 28px 64px -16px rgba(0, 0, 0, 0.45);
   animation: modalRise 0.35s var(--ease) both;
 }
@@ -2976,6 +3005,7 @@ em {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  max-height: 44svh;
   background: var(--paper-2);
   overflow: hidden;
 }
@@ -2985,7 +3015,7 @@ em {
   object-fit: cover;
 }
 .item-modal__body {
-  padding: clamp(1.5rem, 3.5vw, 2.5rem);
+  padding: clamp(1.25rem, min(3.5vw, 3.5svh), 2.5rem);
 }
 .item-modal__eyebrow {
   font-family: var(--f-mono);
